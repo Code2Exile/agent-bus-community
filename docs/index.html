@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Bus Community · Local fleet launcher</title>
+<link rel="stylesheet" href="line.css">
+<header><a class="brand" href="index.html"><i>AB</i> Agent Bus</a><nav><a href="guide.html">Launcher guide</a><a href="../README.md">README ↗</a></nav></header>
+<main>
+<section class="hero">
+<div>
+<small>Community edition / Local launcher</small>
+<h1>One project.<br>Eight seats.</h1>
+<p>Give each agent a job. Check the entire fleet before you start a single process.</p>
+<a class="button" href="#demo">Try the demo ↓</a> <a class="line" href="guide.html">Build a profile ↗</a>
+</div>
+<svg viewBox="0 0 430 360" role="img" aria-label="Example route map. A project branches into three jobs for writing, testing and review.">
+<rect width="430" height="360" fill="#e1fa53"/>
+<g fill="none" stroke="#171b20" stroke-width="16">
+<path d="M0 180H120 Q145 180 167 158L232 93Q254 71 278 71H386 M120 180H386 M120 180Q145 180 167 202L232 267Q254 289 278 289H386"/>
+</g>
+<g fill="#faf9f3" stroke="#171b20" stroke-width="7">
+<circle cx="87" cy="180" r="20"/><circle cx="372" cy="71" r="13"/><circle cx="372" cy="180" r="13"/><circle cx="372" cy="289" r="13"/>
+</g>
+<g font-family="monospace" font-size="16" font-weight="bold" fill="#171b20">
+<text x="50" y="139">PROJECT</text><text x="279" y="44">01 / WRITE</text><text x="279" y="153">02 / TEST</text><text x="279" y="262">03 / REVIEW</text><text x="24" y="332">AB • SAMPLE ROUTES</text>
+</g></svg>
+</section>
+<section class="split" id="demo">
+<div><small>01 / First departure</small><h2>Run a demo fleet</h2>
+<p>Open a terminal in the downloaded repository. Start the dashboard with the built-in demo.</p>
+<pre>python app.py --project .</pre>
+<p>Open <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a> on that computer. In <strong>Configure</strong>, choose the demo profile for each agent. In <strong>Deploy</strong>, select <strong>Preview</strong>, check the jobs, then select <strong>Run fleet</strong>.</p>
+<p>The demo tests the launcher. Connect your own CLI when you want an agent to work on files.</p>
+</div>
+<figure><a href="../images/deploy.png"><img src="../images/deploy.png" alt="Open the full-size Deploy screen of the local launcher"></a><figcaption>Deploy / Open screenshot ↗</figcaption></figure>
+</section>
+<section class="split">
+<div><small>02 / Route planner</small><h2>Who does what?</h2>
+<p>Start with one agent. Give a second agent a separate folder or a read-only review task. If the review depends on an edit, wait for the edit to finish.</p>
+<a class="button" href="guide.html">Set up your CLI →</a></div>
+<dl><dt>Deploy</dt><dd>Preview the jobs and start the run.</dd>
+<dt>Configure</dt><dd>Set profiles, tasks, timeouts and concurrency.</dd>
+<dt>Resources</dt><dd>Check capacity before adding more workers.</dd>
+<dt>Tasks</dt><dd>Track independent work in the project queue.</dd></dl>
+</section>
+<section class="split">
+<div><small>03 / Community</small><h2>Share a route</h2></div>
+<p>Found a useful setup? Share the CLI version, a fictional task, the expected result and the smallest steps to reproduce it. Replace local paths and account names. Keep credentials, logs and real project files private. <a href="guide.html#faq">Read the FAQs ↗</a></p>
+</section>
+</main>
+<footer>Agent Bus Community <a href="#">Back to top ↑</a></footer>
+</html>
