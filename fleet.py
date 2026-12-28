@@ -1,0 +1,141 @@
+"""Validate fleet plans and run local command profiles in a bounded thread pool."""
+
+from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+
+_LABEL = re.compile(r"[A-Za-z0-9_-]{1,48}")
+_LIMIT = 4096
+
+
+def _integer(value, field, maximum):
+    if type(value) is not int or not 1 <= value <= maximum:
+        raise ValueError(f"{field} must be an integer from 1 to {maximum}")
+    return value
+
+
+def _prepare(agent, profiles, seen):
+    if not isinstance(agent, dict):
+        raise ValueError("Each agent must be an object")
+    name, profile, task = (agent.get(field) for field in ("name", "profile", "task"))
+    for field, value in (("name", name), ("profile", profile)):
+        if not isinstance(value, str) or not _LABEL.fullmatch(value):
+            raise ValueError(f"{field} needs 1–48 letters (A-Z, a-z), digits, underscores or hyphens")
+    if name.lower() in seen:
+        raise ValueError(f"Duplicate agent name: {name}")
+    seen.add(name.lower())
+    if not isinstance(task, str) or not task.strip() or len(task) > 8000 or "\0" in task:
+        raise ValueError(f"{name} needs a nonblank task of at most 8000 characters without NUL")
+
+    result = dict(name=name, command=profile, status="missing", detail="Profile not configured")
+    if profile == "demo":
+        worker = Path(__file__).resolve().with_name("worker.py")
+        argv = [sys.executable, "-I", str(worker), task]
+        display = ["demo", task]
+        if not worker.is_file():
+            result["detail"] = "Demo worker missing"
+            return result, None
+    elif profile not in profiles:
+        return result, None
+    else:
+        template = profiles[profile]
+        if (not isinstance(template, list) or not template
+                or any(not isinstance(s, str) or "\0" in s for s in template)
+                or not template[0].strip() or template[0] == "{task}"
+                or template.count("{task}") != 1):
+            raise ValueError(f"{profile} needs an argv array with one separate {{task}} argument")
+        argv = [task if s == "{task}" else s for s in template]
+        display = [Path(argv[0]).name, *argv[1:]]
+
+    result["command"] = subprocess.list2cmdline(display) if os.name == "nt" else shlex.join(display)
+    executable = shutil.which(argv[0])
+    if not executable:
+        result["detail"] = "Executable unavailable"
+        return result, None
+    argv[0] = os.path.abspath(executable)
+    if os.name == "nt" and Path(argv[0]).suffix.lower() not in (".exe", ".com"):
+        result["detail"] = "Use a native executable instead of a shell script"
+        return result, None
+    result.update(status="ready", detail="Executable found")
+    return result, argv
+
+
+def _execute(plan, project, timeout):
+    result, argv = plan
+    if not argv:
+        return result
+    try:
+        process = subprocess.Popen(
+            argv, cwd=project, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, shell=False, start_new_session=os.name != "nt",
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, ValueError) as error:
+        result.update(status="failed", detail=f"Could not start process ({type(error).__name__})")
+        return result
+
+    # Drain continuously so verbose programs cannot fill the pipe or our memory.
+    output = bytearray()
+
+    def drain():
+        with process.stdout as stream:
+            while chunk := stream.read1(8192):
+                if len(output) <= _LIMIT:
+                    output.extend(chunk[:_LIMIT + 1 - len(output)])
+
+    reader = threading.Thread(target=drain, daemon=True)
+    reader.start()
+    try:
+        code = process.wait(timeout=timeout)
+        status = "ok" if code == 0 else "failed"
+        message = f"Exit {code}"
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            process.kill()
+        else:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        process.wait()
+        status, message = "timeout", f"Timed out after {timeout}s"
+    # A descendant may have inherited the pipe. Never wait indefinitely for EOF.
+    reader.join(0.25)
+    text = output[:_LIMIT].decode("utf-8", errors="replace").strip()
+    if len(output) > _LIMIT or reader.is_alive():
+        text += " [truncated]"
+    result.update(status=status, detail=f"{message}\n{text}".rstrip())
+    return result
+
+
+def run(config, project, profiles, execute=False):
+    """Check all agents first. Only literal True permits starting local processes.
+
+    Profiles are trusted operator input. Commands inherit the current environment
+    and permissions. This launcher is not a sandbox.
+    """
+    if not isinstance(config, dict) or not isinstance(profiles, dict):
+        raise ValueError("Config and profiles must be objects")
+    if type(execute) is not bool:
+        raise ValueError("execute must be a boolean")
+    project = Path(project).resolve()
+    if not project.is_dir():
+        raise ValueError("Project directory unavailable")
+    agents = config.get("agents")
+    if not isinstance(agents, list) or not 1 <= len(agents) <= 8:
+        raise ValueError("Provide 1–8 agents")
+    parallel = _integer(config.get("parallel", 2), "parallel", 8)
+    timeout = _integer(config.get("timeout", 60), "timeout", 3600)
+    seen = set()
+    plans = [_prepare(agent, profiles, seen) for agent in agents]
+    if not execute:
+        return [result for result, _ in plans]
+    with ThreadPoolExecutor(max_workers=parallel) as pool:
+        return list(pool.map(lambda plan: _execute(plan, project, timeout), plans))
