@@ -134,8 +134,8 @@ def run(config, project, profiles, execute=False, *, expected=None, capture=None
     if not project.is_dir():
         raise ValueError("Project directory unavailable")
     agents = config.get("agents")
-    if not isinstance(agents, list) or not 1 <= len(agents) <= 8:
-        raise ValueError("Provide 1–8 agents")
+    if not isinstance(agents, list) or not 1 <= len(agents) <= 16:
+        raise ValueError("Provide 1–16 agents")
     parallel = _integer(config.get("parallel", 2), "parallel", 8)
     timeout = _integer(config.get("timeout", 60), "timeout", 3600)
     seen = set()

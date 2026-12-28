@@ -58,7 +58,7 @@ def server(project, profiles, port=8765):
         def do_GET(self):
             if not self.allowed():
                 return self.respond({}, 403)
-            if self.path in ("/profile.js", "/loops.js", "/deck.css"):
+            if self.path in ("/profile.js", "/loops.js", "/deck.css", "/crew.js", "/crew.css"):
                 folder = "docs" if self.path == "/profile.js" else "web"
                 mime = "text/css" if self.path.endswith(".css") else "text/javascript"
                 return self.respond((ROOT / folder / self.path[1:]).read_bytes(), mime=mime)
@@ -95,7 +95,7 @@ def server(project, profiles, port=8765):
         def do_POST(self):
             try:
                 size = int(self.headers.get("Content-Length", "0"))
-                if not 0 < size <= 500000:
+                if not 0 < size <= 800000:
                     raise ValueError
                 self.connection.settimeout(5)
                 payload = self.rfile.read(size)

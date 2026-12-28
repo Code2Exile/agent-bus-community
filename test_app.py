@@ -34,6 +34,15 @@ class ServerTest(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_saved_arrangement(self):
+        agents = [dict(name=f"Slot{i}", task="Décrire", profile="demo", robot=i % 8 + 1,
+                       finish="amber", runs=2, interval=5) for i in reversed(range(16))]
+        draft = dict(DEFAULT, agents=agents, compact=True)
+        self.assertEqual(self.call("/save", draft)[0], 200)
+        self.assertEqual(self.call("/state")[1]["config"], draft)
+        self.assertEqual(self.call("/save", dict(draft, agents=agents + [agents[0]]))[0], 400)
+        self.assertEqual(self.call("/state")[1]["config"], draft)
+
     def test_preview_once(self):
         with patch("fleet.subprocess.Popen") as proc:
             plan = self.call("/preview", DEFAULT)[1]

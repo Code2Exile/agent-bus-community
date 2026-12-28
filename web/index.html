@@ -4,6 +4,7 @@
 <meta name="bus" content="__TOKEN__">
 <title>Agent Bus • Community</title>
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/deck.css"><script defer src="/app.js"></script>
+<link rel="stylesheet" href="/crew.css"><script defer src="/crew.js"></script>
 <script defer src="/loops.js"></script><script defer src="/profile.js"></script>
 </head><body>
 <header><div class="wrap bar">
@@ -19,7 +20,16 @@
 <div><small>01 &nbsp; / &nbsp; MOTOR POOL</small><h1>Deploy fleet</h1>
 <p id="summary"></p></div>
 </div>
-<div class="line"><h2>Your crew</h2><a href="#configure">Edit fleet ↗</a></div>
+<div class="line controls">
+<h2>Your crew</h2>
+<button id="layout" aria-pressed="false">Compact</button>
+<button id="arrange" aria-pressed="false">Arrange</button>
+<button id="recruit"><span>＋</span> Add to crew <small id="capacity"></small></button>
+<a href="#configure">Edit fleet ↗</a>
+</div>
+<div id="arranging" hidden>Drag a grip or use the arrows. Choose Customize to edit a robot.
+<button id="crewSave">Save to project</button></div>
+<div id="announce" role="status" class="sr"></div>
 <div id="roster"></div>
 <div class="line foot"><a id="inspect" href="#configure" hidden>Run details ↗</a><span id="hint"></span><button id="preview">Preview</button><button class="primary" id="run" disabled>Run fleet →</button></div>
 <button id="restore" hidden>Show full crew</button>
@@ -71,6 +81,22 @@
 <p>Work shared with this team appears here. Refresh to see the latest handoffs.</p>
 <button id="refresh">Refresh queue</button><div id="queue"></div></section>
 </main>
+<dialog id="custom" aria-labelledby="crewTitle">
+<form id="member">
+<div class="line"><h2 id="crewTitle">Add to crew</h2><button id="cancelMember" type="button" aria-label="Cancel">×</button></div>
+<div class="workshop">
+<div><div id="modelArt"></div><div id="models" aria-label="Choose a robot"></div></div>
+<div class="identity">
+<label>Call sign<input id="callSign" required maxlength="48" autocomplete="off"></label>
+<label>Mission<textarea id="mission" rows="3" maxlength="8000" required></textarea></label>
+<label>Frame finish<select id="finish">
+<option value="">Robot colors</option><option value="amber">Solar gold</option><option value="ice">Ice blue</option>
+<option value="rose">Rose</option><option value="mint">Mint</option><option value="violet">Violet</option></select></label>
+<p id="memberNote"></p>
+</div></div>
+<p role="alert" id="memberError"></p>
+<div class="tools"><button id="retire" type="button">Remove</button><button type="submit" class="primary" id="acceptMember">Add to crew</button></div>
+</form></dialog>
 <dialog id="library" aria-labelledby="libraryTitle">
 <button class="dismiss" aria-label="Close library">×</button><small>PROJECT LIBRARY</small><h2 id="libraryTitle">Skills &amp; loops</h2>
 <select id="entries" aria-label="Saved items"></select>

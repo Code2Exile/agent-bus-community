@@ -29,7 +29,7 @@ function route() {
 const units=["Circuit","Forge","Violet","Titan","Pulse","Atlas","Onyx","Nova"];
 function unit(a) {
   return Number.isInteger(a.robot) && a.robot>=1 && a.robot<=8 ?
-    a.robot : config.agents.indexOf(a)+1;
+    a.robot : config.agents.indexOf(a)%units.length+1;
 }
 function portrait(a, pose) {
   const button=node("button","","portrait unit"+unit(a)+" "+pose);
@@ -81,6 +81,7 @@ function roster() {
   $("restore").textContent=subset||parked.size?"Show full crew":"Choose crew";
   $("restore").hidden=!results.length && !parked.size;
   $("preview").disabled=busy || !count;
+  crewControls();
   $("roster").replaceChildren();
   $("manifest").hidden=$("inspect").hidden=!results.length;
   $("commands").replaceChildren();
@@ -114,9 +115,11 @@ function roster() {
     row.append(top,windowButton,label,
       node("span",a.task,"task"));
     decorate(row,a,attempts[i]);
+    styleMember(row,a,i);
     if (r) $("commands").append(node("h2",a.name),node("pre",r.command+"\n"+r.detail));
     $("roster").append(row);
   });
+  if(arranging && config.agents.length<crewLimit) addSlot();
   $("hint").textContent = ticket ? "Only ready robots will run. Review run details first." :
     agents.every(a=>a.profile==="demo") ? "Offline demo · Counts project entries without AI calls." :
     "Profiles run with your permissions and may incur costs.";
@@ -162,7 +165,7 @@ function edit() {
     row.append(remove);$("editor").append(row);
   });
   quickSetup();
-  $("add").disabled=config.agents.length>=8;
+  $("add").disabled=config.agents.length>=crewLimit;
   for (const key of ["parallel","timeout"]) {
     $(key).value=config[key];
     $(key).oninput=()=>{config[key]=Number($(key).value);reset()};
@@ -203,7 +206,7 @@ async function action(message, fn) {
   catch(e) {ticket=null; $("notice").textContent=e.message;}
   finally {
     busy=false;controls.forEach(e=>e.disabled=false);
-    if(config){roster();scheduleHint();$("add").disabled=config.agents.length>=8;}
+    if(config){roster();scheduleHint();$("add").disabled=config.agents.length>=crewLimit;}
     const notice=$("notice");
     if (notice.textContent && !["BODY","A"].includes(origin.tagName)) {
       notice.tabIndex=-1;
@@ -213,6 +216,7 @@ async function action(message, fn) {
   }
 }
 function preview(agents) {
+  arranging=false;
   action("Checking the crew…",async()=>{
     reset();subset=agents;
     const plan=await request("preview",{...config,agents:agents||config.agents});
@@ -228,14 +232,14 @@ $("run").onclick=()=>action("Running fleet…",async()=>{
 });
 $("save").onclick=()=>{
   if(confirm("Save this fleet and replace any existing project draft?")) action("Saving…",async()=>{
-    reset();await request("save",config);return "Saved in .agent-bus/fleet.json";
+    await request("save",config);
+    if(results.length)reset();
+    return "Saved to this project.";
   });
 };
 $("add").onclick=()=>{
-  let n=1;
-  while(config.agents.some(a=>a.name.toLowerCase()==="agent"+n)) n++;
-  const robot=units.map((_,i)=>i+1).find(id=>!config.agents.some(a=>unit(a)===id));
-  config.agents.push({name:"Agent"+n,profile:"demo",task:"",robot});
+  if(config.agents.length>=crewLimit)return;
+  config.agents.push(newMember());
   edit();reset();$("editor").lastChild.querySelector("input").focus();
 };
 $("refresh").onclick=()=>action("Refreshing…",async()=>{state=await request("state");info()});

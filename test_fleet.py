@@ -34,9 +34,18 @@ class FleetTests(unittest.TestCase):
             fleet.run(config, self.root, profiles, True)
         self.assertFalse(marker.exists())
 
+    def test_crew_capacity_does_not_raise_parallel_limit(self):
+        agents = [agent(f"Crew{i}", task="Inspect", profile="demo") for i in range(16)]
+        plan = dict(agents=agents, parallel=8)
+        rows = fleet.run(plan, self.root, {}, execute=True)
+        self.assertEqual([r["name"] for r in rows], [a["name"] for a in agents])
+        self.assertTrue(all(r["status"] == "ok" for r in rows))
+        with self.assertRaises(ValueError):
+            fleet.run(dict(plan, parallel=9), self.root, {})
+
     def test_bounds_and_templates(self):
         config = dict(agents=[agent("A", "test")])
-        for bad in (dict(agents=[]), dict(agents=[agent(str(i)) for i in range(9)]),
+        for bad in (dict(agents=[]), dict(agents=[agent(str(i)) for i in range(17)]),
                     dict(parallel=True), dict(timeout=3601), dict(parallel=0),
                     dict(agents=[agent("A", task=" ")]), dict(agents=[agent("A B")])):
             with self.assertRaises(ValueError):

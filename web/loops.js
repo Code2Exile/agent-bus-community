@@ -10,7 +10,7 @@ function scheduleHint(){
   $("interval").disabled=(a.runs??1)===1;
   $("loopHelp").textContent=$("interval").disabled ? "One run. Set 2–20 to repeat." :
     "Repeats after successful runs only. Keep the tab open. Stop repeats at any time.";
-  $("quickAdd").disabled=config.agents.length>=8;
+  $("quickAdd").disabled=config.agents.length>=crewLimit;
   $("quickRemove").disabled=config.agents.length===1;
 }
 function quickSetup(){
