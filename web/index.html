@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="bus" content="__TOKEN__">
+<title>Agent Bus • Community</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head><body>
+<header><div class="wrap bar">
+<strong><svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true"><path d="M1 6H14L24 16H34M1 16H34M1 26H14L24 16" stroke="currentColor" fill="none" stroke-width="4"/></svg>Agent Bus</strong>
+<span>Community</span><small id="project">Connecting…</small></div>
+<nav class="wrap"><a href="#deploy">Deploy</a><a href="#configure">Configure</a><a href="#resources">Resources</a><a href="#tasks">Tasks</a></nav></header>
+<main class="wrap">
+<p id="notice" role="status">Loading project…</p>
+<section id="deploy" hidden>
+<div class="hero">
+<div><small>01 &nbsp; / &nbsp; DISPATCH</small><h1>Deploy fleet</h1>
+<p id="summary"></p></div>
+<svg viewBox="0 0 380 145" fill="none" stroke-width="9" aria-hidden="true">
+<path stroke="#e1fa53" d="M2 25H85Q101 25 113 37L183 107Q195 119 212 119H379"/>
+<path stroke="#8dcafa" d="M2 119H85Q101 119 113 107L183 37Q195 25 212 25H379"/>
+<path stroke="#fff" d="M2 72H379"/>
+<g fill="#20252c" stroke="white" stroke-width="5"><circle cx="45" cy="25" r="8"/><circle cx="45" cy="72" r="8"/><circle cx="45" cy="119" r="8"/><circle cx="148" cy="72" r="13"/><circle cx="261" cy="25" r="8"/><circle cx="315" cy="72" r="8"/><circle cx="261" cy="119" r="8"/></g></svg></div>
+<div class="line"><h2>Agent roster</h2><a href="#configure">Edit fleet ↗</a></div>
+<div id="roster"></div>
+<div class="line foot"><span id="hint"></span><button id="preview">Preview</button><button class="primary" id="run" disabled>Run fleet →</button></div>
+<button id="retry" hidden>Preview failed agents</button>
+</section>
+<section id="configure" hidden>
+<small>02 &nbsp; / &nbsp; SETUP</small><h1>Configure fleet</h1>
+<p>Edit up to eight agents. Changes apply immediately in this tab. Save to reuse after a restart.</p>
+<div id="editor"></div>
+<button id="add">+ Add agent</button>
+<div class="settings"><label>Parallel agents<input id="parallel" type="number" min="1" max="8"></label><label>Timeout per agent (seconds)<input id="timeout" type="number" min="1" max="3600"></label></div>
+<p>For custom commands, restart with <code>--profiles profiles.local.json</code>. Only use trusted programs.</p>
+<div class="line"><button id="save">Save to project</button><a href="#deploy">Review fleet →</a></div>
+</section>
+<section id="resources" hidden><small>03 &nbsp; / &nbsp; CAPACITY</small><h1>Resources</h1>
+<p>Results since this server started. Provider quotas are unavailable offline.</p><div id="metrics"></div>
+<h2>Configured profiles</h2><p id="profiles"></p></section>
+<section id="tasks" hidden><small>04 &nbsp; / &nbsp; HANDOFF</small><h1>Tasks</h1>
+<p>Independent project queue. Use <code>python bus.py send Scout "Review tests"</code> from the project directory.</p>
+<button id="refresh">Refresh queue</button><div id="queue"></div></section>
+</main></body></html>

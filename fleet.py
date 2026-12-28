@@ -106,6 +106,8 @@ def _execute(plan, project, timeout):
                 pass
         process.wait()
         status, message = "timeout", f"Timed out after {timeout}s"
+        if os.name == "nt":
+            message += ". Check for running child tools before retrying."
     # A descendant may have inherited the pipe. Never wait indefinitely for EOF.
     reader.join(0.25)
     text = output[:_LIMIT].decode("utf-8", errors="replace").strip()
@@ -115,7 +117,7 @@ def _execute(plan, project, timeout):
     return result
 
 
-def run(config, project, profiles, execute=False):
+def run(config, project, profiles, execute=False, *, expected=None, capture=None):
     """Check all agents first. Only literal True permits starting local processes.
 
     Profiles are trusted operator input. Commands inherit the current environment
@@ -135,6 +137,11 @@ def run(config, project, profiles, execute=False):
     timeout = _integer(config.get("timeout", 60), "timeout", 3600)
     seen = set()
     plans = [_prepare(agent, profiles, seen) for agent in agents]
+    commands = [argv for _, argv in plans]
+    if capture is not None:
+        capture.extend(commands)
+    if expected is not None and commands != expected:
+        raise ValueError("Executable changed. Preview again.")
     if not execute:
         return [result for result, _ in plans]
     with ThreadPoolExecutor(max_workers=parallel) as pool:
