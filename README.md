@@ -16,7 +16,7 @@ python app.py --project . --open
 
 On Windows you can use `py -3.13` in place of `python` if that version is installed. On macOS or Linux try `python3`. Without `--open`, visit [the local dashboard](http://127.0.0.1:8765). Stop the server with Ctrl+C after runs finish.
 
-1. Choose **Preview**. Three **READY** rows mean the commands were found. Nothing has run.
+1. Choose **Preview**. Three **READY** rows mean the commands were found. Nothing has run. Open **Run details** to inspect commands in **Configure**, then **Return to fleet**.
 2. Select **Run fleet**. Each demo process counts visible files, folders and test or documentation entries at the project root. It does not interpret the prompt or contact an AI service.
 3. Click **Skills & loops** on a card to edit its instructions. **Configure → Advanced** keeps the full roster, parallelism, timeouts and custom profile builder. **Save to project** persists the draft. Unsaved edits are lost on reload.
 4. Check **Resources** for session totals. The **Tasks** queue is separate from fleet runs.
@@ -35,6 +35,8 @@ One run is the default. Start with demo. Real tools can incur charges on every r
 ![Quick setup for an agent](images/quick.png)
 
 ## Choose your robot
+
+Use **On board** to park a robot for this preview. **Show full crew** restores everyone. Editing the fleet resets this temporary selection.
 
 Click any portrait to open the eight-robot hangar. Pick a character, select **Use portrait**, then **Save to project** in Configure. The portrait framing changes between draft, preview and results. Read the status label for the actual outcome. Choosing a robot never changes the executable or its permissions.
 

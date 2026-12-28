@@ -14,18 +14,22 @@
 <p id="notice" role="status">Loading project…</p>
 <div id="running" hidden><span id="progress" role="status"></span><button id="stopLoop">Stop repeats</button></div>
 <section id="deploy" hidden>
+<div class="floor" aria-hidden="true"></div>
 <div class="hero">
-<div><small>01 &nbsp; / &nbsp; LAUNCHER</small><h1>Deploy fleet</h1>
+<div><small>01 &nbsp; / &nbsp; MOTOR POOL</small><h1>Deploy fleet</h1>
 <p id="summary"></p></div>
 </div>
-<div class="line"><h2>Agent deck</h2><a href="#configure">Edit fleet ↗</a></div>
+<div class="line"><h2>Your crew</h2><a href="#configure">Edit fleet ↗</a></div>
 <div id="roster"></div>
-<div class="line foot"><span id="hint"></span><button id="preview">Preview</button><button class="primary" id="run" disabled>Run fleet →</button></div>
+<div class="line foot"><a id="inspect" href="#configure" hidden>Run details ↗</a><span id="hint"></span><button id="preview">Preview</button><button class="primary" id="run" disabled>Run fleet →</button></div>
+<button id="restore" hidden>Show full crew</button>
 <button id="retry" hidden>Preview failed agents</button>
 </section>
 <section id="configure" hidden>
 <small>02 &nbsp; / &nbsp; SETUP</small><h1>Configure fleet</h1>
 <div class="line modes"><button id="simpleMode" aria-pressed="true">Quick setup</button><button id="advancedMode" aria-pressed="false">Advanced</button></div>
+<details id="manifest" hidden><summary>Commands and results</summary><div id="commands"></div>
+<a href="#deploy">Return to fleet →</a></details>
 <div id="simple">
 <div class="studio">
 <div id="selectedArt"></div>
@@ -47,6 +51,7 @@
 <button id="add">+ Add agent</button>
 <div class="settings"><label>Parallel agents<input id="parallel" type="number" min="1" max="8"></label><label>Timeout per agent (seconds)<input id="timeout" type="number" min="1" max="3600"></label></div>
 <p>For custom commands, restart with <code>--profiles profiles.local.json</code>. Only use trusted programs.</p>
+<details><summary>Send a task from your project directory</summary><pre>python bus.py send Scout "Review tests"</pre></details>
 <details id="profileSetup"><summary>Advanced profile builder</summary>
 <form id="builder"><div class="pair">
 <label>Profile name<input id="profile" value="reviewer" required maxlength="48"></label>
@@ -63,7 +68,7 @@
 <p>Results since this server started. Provider quotas are unavailable offline.</p><div id="metrics"></div>
 <h2>Configured profiles</h2><p id="profiles"></p></section>
 <section id="tasks" hidden><small>04 &nbsp; / &nbsp; HANDOFF</small><h1>Tasks</h1>
-<p>Independent project queue. Use <code>python bus.py send Scout "Review tests"</code> from the project directory.</p>
+<p>Work shared with this team appears here. Refresh to see the latest handoffs.</p>
 <button id="refresh">Refresh queue</button><div id="queue"></div></section>
 </main>
 <dialog id="library" aria-labelledby="libraryTitle">

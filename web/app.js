@@ -72,36 +72,66 @@ function hangar(a) {
   $("focus").showModal();
 }
 $("close").onclick=()=>$("focus").close();
+const parked=new Set();
 function roster() {
   $("run").textContent = subset ? "Run selected →" : "Run fleet →";
   const agents = subset || config.agents;
-  $("summary").textContent = agents.length+(agents.length===1?" agent   /   ":" agents   /   ")+config.parallel+" parallel   /   "+config.timeout+"s timeout";
+  const count=agents.length-parked.size;
+  $("summary").textContent=count+(count===1?" robot":" robots")+" on board";
+  $("restore").textContent=subset||parked.size?"Show full crew":"Choose crew";
+  $("restore").hidden=!results.length && !parked.size;
+  $("preview").disabled=busy || !count;
   $("roster").replaceChildren();
+  $("manifest").hidden=$("inspect").hidden=!results.length;
+  $("commands").replaceChildren();
   agents.forEach((a,i) => {
     const row = node("div","","row"), label = node("div",""), r = results[i];
+    label.className="plate";
     label.append(node("b",a.name),node("small",a.profile));
     const status = r?.status || "draft";
     row.classList.add("unit"+unit(a));
     const top=node("div","","top");
-    top.append(node("span","UNIT "+String(config.agents.indexOf(a)+1).padStart(2,"0"),"num"),
-      node("span",status,"status "+status));
+    const badge=node("span",({ok:"Complete",missing:"Unavailable",timeout:"Timed out"})[status]||status,"status "+status);
+    top.append(node("span","UNIT "+String(config.agents.indexOf(a)+1).padStart(2,"0"),"num"));
+    if(r) top.append(badge);
+    else {
+      const on=!parked.has(a);
+      const toggle=node("button",on?"On board":"Parked","status board");
+      toggle.setAttribute("aria-label","Include "+a.name);
+      toggle.setAttribute("aria-pressed",String(on));
+      toggle.onclick=()=>{
+        if(on) parked.add(a); else parked.delete(a);
+        roster();
+        $("roster").querySelectorAll(".board")[i].focus({preventScroll:true});
+      };
+      row.classList.toggle("parked",!on);
+      top.append(toggle);
+    }
     row.append(top,portrait(a,!r?"idle":ticket?"readyPose":"activePose"),label,
       node("span",a.task,"task"));
     decorate(row,a,attempts[i]);
-    if (r) row.append(node("pre",r.command+"\n"+r.detail));
+    if (r) $("commands").append(node("h2",a.name),node("pre",r.command+"\n"+r.detail));
     $("roster").append(row);
   });
-  $("hint").textContent = ticket ? "Only ready agents will run. Check each command." :
+  $("hint").textContent = ticket ? "Only ready robots will run. Review run details first." :
     agents.every(a=>a.profile==="demo") ? "Offline demo · Counts project entries without AI calls." :
     "Profiles run with your permissions and may incur costs.";
-  if (results.some(r=>r.status==="timeout")) $("hint").textContent="Check for running child tools before retrying.";
+  if (results.some(r=>r.status==="timeout")) $("hint").textContent="Check run details for unfinished work before retrying.";
   $("retry").hidden = !!ticket || !results.some(r => r.status !== "ok");
-  $("preview").textContent = subset ? "Preview full fleet" : "Preview";
-  const total=agents.reduce((n,a)=>n+(a.runs??1),0);
-  if(total>agents.length) $("hint").textContent="Up to "+total+" runs. Keep this tab open. Profiles may incur costs.";
+  $("preview").textContent = subset ? "Preview full fleet" : parked.size ? "Preview selected" : "Preview";
+  if(!count) $("hint").textContent="Choose at least one robot to preview.";
+  const total=agents.filter(a=>!parked.has(a)).reduce((n,a)=>n+(a.runs??1),0);
+  if(total>count) $("hint").textContent+=" Up to "+total+" runs. Keep the tab open.";
+  if(ticket && agents.some(a=>a.profile!=="demo")) $("hint").textContent+=" Costs may apply.";
   $("run").disabled = busy || !ticket || !results.some(r=>r.status==="ready");
 }
+$("inspect").onclick=()=>{
+  $("manifest").open=true;
+  requestAnimationFrame(()=>$("manifest").querySelector("summary").focus());
+};
 function reset() {
+  parked.clear();
+  $("manifest").open=false;
   attempts=[]; results = []; subset = ticket = null;
   $("notice").textContent = "";
   roster();
@@ -135,10 +165,27 @@ function edit() {
   }
 }
 function info() {
-  $("metrics").replaceChildren(node("div","Concurrent slots per batch   /   "+Math.min(config.parallel,config.agents.length),"metric"),...Object.entries(state.counts).map(([k,v])=>node("div",k.toUpperCase()+"    /    "+v,"metric")));
+  const counts=state.counts;
+  const total=Object.values(counts).reduce((a,b)=>a+b,0);
+  const names={ok:"Completed",failed:"Failed",timeout:"Timed out",missing:"Unavailable"};
+  function dial(label,value,max,key){
+    const gauge=node("div","","dial dial-"+key);
+    const meter=node("meter","");
+    meter.max=Math.max(1,max);
+    meter.value=value;
+    meter.setAttribute("aria-label",label);
+    gauge.append(node("span",label),node("b",String(value)),meter);
+    return gauge;
+  }
+  $("metrics").replaceChildren(dial("At once",Math.min(config.parallel,config.agents.length),config.agents.length,"capacity"),
+    ...Object.entries(counts).map(([k,v])=>dial(names[k],v,total,k)));
   $("profiles").textContent=state.profiles.join("   ·   ");
-  $("queue").replaceChildren(...(state.tasks||[]).map(t=>node("div",
-    "#"+t.id+"   /   "+t.name+"   /   "+t.status+"\n"+t.task+"\n"+t.result,"metric")));
+  $("queue").replaceChildren(...(state.tasks||[]).map(t=>{
+    const item=node("article","","metric");
+    item.append(node("small","#"+t.id+" · "+t.status),node("h2",t.name),node("p",t.task));
+    if(t.result)item.append(node("p",t.result,"outcome"));
+    return item;
+  }));
   if (!state.tasks) $("queue").textContent="Queue unavailable. Check the project database and refresh.";
   else if (!state.tasks.length) $("queue").textContent="No tasks in this project.";
 }
@@ -162,14 +209,15 @@ async function action(message, fn) {
   }
 }
 function preview(agents) {
-  action("Checking commands…",async()=>{
+  action("Checking the crew…",async()=>{
     reset();subset=agents;
     const plan=await request("preview",{...config,agents:agents||config.agents});
     results=plan.results;ticket=plan.ticket;
-    return "Preview only. No processes started.";
+    return "Preview only. Nothing has started.";
   });
 }
-$("preview").onclick=()=>preview(null);
+$("restore").onclick=reset;
+$("preview").onclick=()=>preview(parked.size?config.agents.filter(a=>!parked.has(a)):null);
 $("retry").onclick=()=>preview((subset||config.agents).filter((a,i)=>results[i].status!=="ok"));
 $("run").onclick=()=>action("Running fleet…",async()=>{
   return runBatch();
