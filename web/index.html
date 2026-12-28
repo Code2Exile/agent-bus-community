@@ -6,21 +6,17 @@
 <link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
 </head><body>
 <header><div class="wrap bar">
-<strong><svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true"><path d="M1 6H14L24 16H34M1 16H34M1 26H14L24 16" stroke="currentColor" fill="none" stroke-width="4"/></svg>Agent Bus</strong>
+<strong>AGENT BUS</strong>
 <span>Community</span><small id="project">Connecting…</small></div>
 <nav class="wrap"><a href="#deploy">Deploy</a><a href="#configure">Configure</a><a href="#resources">Resources</a><a href="#tasks">Tasks</a></nav></header>
 <main class="wrap">
 <p id="notice" role="status">Loading project…</p>
 <section id="deploy" hidden>
 <div class="hero">
-<div><small>01 &nbsp; / &nbsp; DISPATCH</small><h1>Deploy fleet</h1>
+<div><small>01 &nbsp; / &nbsp; LAUNCHER</small><h1>Deploy fleet</h1>
 <p id="summary"></p></div>
-<svg viewBox="0 0 380 145" fill="none" stroke-width="9" aria-hidden="true">
-<path stroke="#e1fa53" d="M2 25H85Q101 25 113 37L183 107Q195 119 212 119H379"/>
-<path stroke="#8dcafa" d="M2 119H85Q101 119 113 107L183 37Q195 25 212 25H379"/>
-<path stroke="#fff" d="M2 72H379"/>
-<g fill="#20252c" stroke="white" stroke-width="5"><circle cx="45" cy="25" r="8"/><circle cx="45" cy="72" r="8"/><circle cx="45" cy="119" r="8"/><circle cx="148" cy="72" r="13"/><circle cx="261" cy="25" r="8"/><circle cx="315" cy="72" r="8"/><circle cx="261" cy="119" r="8"/></g></svg></div>
-<div class="line"><h2>Agent roster</h2><a href="#configure">Edit fleet ↗</a></div>
+</div>
+<div class="line"><h2>Agent deck</h2><a href="#configure">Edit fleet ↗</a></div>
 <div id="roster"></div>
 <div class="line foot"><span id="hint"></span><button id="preview">Preview</button><button class="primary" id="run" disabled>Run fleet →</button></div>
 <button id="retry" hidden>Preview failed agents</button>
@@ -40,4 +36,11 @@
 <section id="tasks" hidden><small>04 &nbsp; / &nbsp; HANDOFF</small><h1>Tasks</h1>
 <p>Independent project queue. Use <code>python bus.py send Scout "Review tests"</code> from the project directory.</p>
 <button id="refresh">Refresh queue</button><div id="queue"></div></section>
-</main></body></html>
+</main>
+<dialog id="focus" aria-labelledby="unitName">
+<button id="close" aria-label="Close portrait picker">×</button>
+<small>ROBOT HANGAR</small><h2 id="unitName"></h2>
+<div id="orbit"><div id="center"></div></div>
+<p id="unitInfo"></p><button id="apply" class="primary">Use portrait</button>
+<p>Appearance only. Save in Configure to keep changes.</p>
+</dialog></body></html>

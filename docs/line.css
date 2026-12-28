@@ -1,11 +1,11 @@
-:root{--ink:#171b20;--paper:#faf9f3;--accent:#e1fa53;--rule:#b6b7b2}
+:root{--ink:#f7f7fa;--paper:#09090c;--accent:#ff596a;--rule:#37373f}
 *{box-sizing:border-box}
 body{margin:0 auto;width:min(1180px,90%);background:var(--paper);color:var(--ink);font:17px/1.53 "Segoe UI",Arial,sans-serif}
 header,footer,.brand,nav{display:flex;align-items:center;justify-content:space-between}
 header,footer{padding:24px 0;border-bottom:2px solid;font-weight:600}
 header a,.button{text-decoration:none}
 .brand{font-size:23px;letter-spacing:-.05em;gap:12px;font-weight:800}
-i{background:var(--ink);color:var(--accent);padding:4px 10px;border-radius:20px;font-style:normal;letter-spacing:-.09em}
+i{background:#14141c;color:#ff8796;padding:4px 10px;border-radius:20px;font-style:normal;letter-spacing:-.09em}
 nav{gap:26px;font-size:15px}
 a{color:inherit;text-underline-offset:4px}
 a:hover,summary:hover{background:var(--accent)}
@@ -16,27 +16,27 @@ section{padding:clamp(42px,6vw,86px) 0;border-bottom:1px solid var(--ink)}
 section>*{min-width:0}
 svg,img{width:100%;display:block}
 small,figcaption{font:600 13px/1.45 Consolas,monospace;text-transform:uppercase;letter-spacing:.065em}
-h1,h2{font-family:Arial,sans-serif;font-weight:700;letter-spacing:-.055em;margin:22px 0;line-height:.97}
+h1,h2{font-family:Deck,Impact,sans-serif;font-weight:800;letter-spacing:0;text-transform:uppercase;margin:22px 0;line-height:.97}
 h1{font-size:clamp(52px,7vw,100px)}
 h2{font-size:clamp(36px,4vw,55px)}
 p{max-width:57ch;margin:0 0 1.25em}
 .hero p,.intro p{font-size:clamp(19px,1.7vw,23px);line-height:1.4;max-width:41ch}
 .button,.line{display:inline-block;font:600 16px/1.5 "Segoe UI",Arial,sans-serif;padding:14px 22px}
-.button{background:var(--ink);color:var(--accent);border:0;cursor:pointer}
+.button{background:#14141c;color:#ff8796;border:0;cursor:pointer}
 .button:hover{color:var(--ink);background:var(--accent)}
 .button:disabled{background:#d7d6cf;color:#504e47;cursor:default}
 pre,code{font:15px/1.6 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
-pre{padding:22px;background:var(--ink);color:var(--accent)}
+pre{padding:22px;background:#14141c;color:#ff8796}
 figure,dl{margin:0}
 img{border:1px solid var(--ink)}
 figcaption{margin-top:12px}
 dt{font-weight:bold;font-size:20px}
 dd{margin:0 0 12px;border-bottom:1px solid var(--rule);padding-bottom:12px}
 label,input,textarea{display:block;width:100%;font-weight:600}
-input,textarea{margin:6px 0 20px;font:16px/1.5 Consolas,monospace;background:white;border:1px solid;padding:10px;border-radius:0}
+input,textarea{margin:6px 0 20px;font:16px/1.5 Consolas,monospace;background:#13131b;color:white;border:1px solid;padding:10px;border-radius:0}
 textarea{resize:vertical}
 form h2{margin-top:0}
-#error{color:#982b17;font-weight:600}
+#error{color:#ff838f;font-weight:600}
 pre:empty,#error:empty{display:none}
 button{margin:16px 0}
 summary{font-size:19px;font-weight:600;cursor:pointer;padding:15px 0}
@@ -52,3 +52,19 @@ h1{font-size:clamp(44px,11vw,74px)}
 .line{padding-inline:10px}
 .button,.line{font-size:15px}
 }
+@font-face{font-family:Deck;src:url(../art/display.woff2);font-weight:800;font-display:swap}
+header{border-color:var(--rule)}
+.brand{font:700 17px Consolas,monospace;letter-spacing:.05em}
+.brand i{font-style:normal;padding:0;background:none;color:var(--accent)}
+small{color:var(--accent)}p,dd{color:#c3c4cd}
+p a{color:white}a:hover,summary:hover{color:white;background:#752333}
+h1{font-size:clamp(50px,7vw,100px)}
+.button{background:#d32b42;color:white;border-radius:8px}.button:hover{background:#f64a5d;color:#09090c}
+pre{border:1px solid #343443;border-radius:10px;color:#c6e2ff}
+img{border:1px solid #42353d;border-radius:14px}
+.deck{display:flex;align-items:center;justify-content:center;isolation:isolate;padding:25px 0}
+.deck span{width:38%;flex:none;aspect-ratio: .55;border:2px solid #3ad4c0;border-radius:16px;box-shadow:0 12px 30px #000b;background:url(../art/unit-1.jpg) 0% 10%/300% auto;transform:rotate(-9deg)}
+.deck span:nth-child(2){background-image:url(../art/unit-2.jpg);background-position:50% 20%;transform:translateY(-7%);z-index:1;margin:0 -10%;border-color:#ff435e}
+.deck span:last-child{background-image:url(../art/unit-3.jpg);background-position:0% 12%;transform:rotate(9deg);border-color:#9984ff}
+.intro{background:linear-gradient(90deg,#09090c 15%,#09090cc9 48%,transparent),url(../art/shuttle.jpg) right center/60% auto no-repeat}
+@media(max-width:780px){.hero,.split{gap:26px}.deck{width:min(90%,420px);margin:auto}.intro{background-position:right top;background-size:cover}.intro p{background:#09090ce0;padding:12px}.brand{font-size:15px}.line{padding:10px 0}}

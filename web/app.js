@@ -26,6 +26,48 @@ function route() {
     else a.removeAttribute("aria-current");
   });
 }
+const units=["Circuit","Forge","Violet","Titan","Pulse","Atlas","Onyx","Nova"];
+function unit(a) {
+  return Number.isInteger(a.robot) && a.robot>=1 && a.robot<=8 ?
+    a.robot : config.agents.indexOf(a)+1;
+}
+function portrait(a, pose) {
+  const button=node("button","","portrait unit"+unit(a)+" "+pose);
+  button.type="button";
+  button.setAttribute("aria-label","Choose robot for "+a.name);
+  button.title="Choose robot";
+  button.onclick=()=>hangar(a);
+  return button;
+}
+function hangar(a) {
+  let choice=unit(a);
+  $("unitName").textContent=a.name;
+  const orbit=$("orbit");
+  orbit.replaceChildren($("center"));
+  function select(index) {
+    choice=index;
+    $("center").className="unit"+index;
+    $("unitInfo").textContent=units[index-1]+"  /  "+a.profile;
+    orbit.querySelectorAll("button").forEach((el,i)=>el.setAttribute("aria-pressed",i+1===index));
+  }
+  units.forEach((name,i)=>{
+    const button=node("button","","unit"+(i+1));
+    button.setAttribute("aria-label",name);
+    button.title=name;
+    button.onclick=()=>select(i+1);
+    orbit.append(button);
+  });
+  select(choice);
+  $("apply").onclick=()=>{
+    a.robot=choice;
+    $("focus").close();
+    edit();roster();
+    const card=$("deploy").hidden ? $("editor") : $("roster");
+    card.querySelectorAll(".portrait")[(card===$("editor")?config.agents:subset||config.agents).indexOf(a)]?.focus();
+  };
+  $("focus").showModal();
+}
+$("close").onclick=()=>$("focus").close();
 function roster() {
   $("run").textContent = subset ? "Run selected →" : "Run fleet →";
   const agents = subset || config.agents;
@@ -35,8 +77,12 @@ function roster() {
     const row = node("div","","row"), label = node("div",""), r = results[i];
     label.append(node("b",a.name),node("small",a.profile));
     const status = r?.status || "draft";
-    row.append(node("span",String(i+1).padStart(2,"0"),"num"), label,
-      node("span",a.task,"task"),node("span",status,"status "+status));
+    row.classList.add("unit"+unit(a));
+    const top=node("div","","top");
+    top.append(node("span","UNIT "+String(config.agents.indexOf(a)+1).padStart(2,"0"),"num"),
+      node("span",status,"status "+status));
+    row.append(top,portrait(a,!r?"idle":ticket?"readyPose":"activePose"),label,
+      node("span",a.task,"task"));
     if (r) row.append(node("pre",r.command+"\n"+r.detail));
     $("roster").append(row);
   });
@@ -54,9 +100,11 @@ function reset() {
   roster();
 }
 function edit() {
+  config.agents.forEach(a=>{a.robot=unit(a)});
   $("editor").replaceChildren();
   config.agents.forEach((a,i)=>{
-    const row=node("div","","fields");
+    const row=node("div","","fields unit"+unit(a));
+    row.append(portrait(a,"idle"));
     for (const key of ["name","profile","task"]) {
       const label=node("label",key[0].toUpperCase()+key.slice(1));
       const field=node(key==="profile"?"select":key==="task"?"textarea":"input","");
@@ -129,11 +177,12 @@ $("save").onclick=()=>{
 $("add").onclick=()=>{
   let n=1;
   while(config.agents.some(a=>a.name.toLowerCase()==="agent"+n)) n++;
-  config.agents.push({name:"Agent"+n,profile:"demo",task:""});
+  const robot=units.map((_,i)=>i+1).find(id=>!config.agents.some(a=>unit(a)===id));
+  config.agents.push({name:"Agent"+n,profile:"demo",task:"",robot});
   edit();reset();$("editor").lastChild.querySelector("input").focus();
 };
 $("refresh").onclick=()=>action("Refreshing…",async()=>{state=await request("state");info()});
-window.onhashchange=()=>{route();window.scrollTo(0,0)};
+window.onhashchange=()=>{if(!busy) $("notice").textContent="";route();window.scrollTo(0,0)};
 action("Loading project…",async()=>{
   state=await request("state");config=state.config;
   $("project").textContent="●  "+state.project;

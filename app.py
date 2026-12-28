@@ -12,6 +12,9 @@ import bus
 import fleet
 
 ROOT = Path(__file__).resolve().parent
+ART = {f"/art/unit-{i}.jpg": "image/jpeg" for i in range(1, 9)}
+ART.update({"/art/bus.webp": "image/webp", "/art/shuttle.jpg": "image/jpeg",
+            "/art/display.woff2": "font/woff2"})
 DEFAULT = {
     "parallel": 2, "timeout": 60,
     "agents": [
@@ -36,7 +39,7 @@ def server(project, profiles, port=8765):
         def respond(self, obj, code=200, mime="application/json"):
             data = obj if isinstance(obj, bytes) else json.dumps(obj).encode()
             self.send_response(code)
-            self.send_header("Content-Type", mime + "; charset=utf-8")
+            self.send_header("Content-Type", mime if isinstance(obj, bytes) and not mime.startswith("text/") else mime + "; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
@@ -54,6 +57,8 @@ def server(project, profiles, port=8765):
         def do_GET(self):
             if not self.allowed():
                 return self.respond({}, 403)
+            if self.path in ART:
+                return self.respond((ROOT / self.path[1:]).read_bytes(), mime=ART[self.path])
             if self.path in ("/", "/app.js", "/style.css"):
                 name = "index.html" if self.path == "/" else self.path[1:]
                 data = (ROOT / "web" / name).read_bytes()
@@ -134,7 +139,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not args.project.is_dir():
         parser.error("Choose an existing project directory")
-    profiles = json.loads(args.profiles.read_text("utf-8-sig")) if args.profiles else {}
+    try:
+        profiles = json.loads(args.profiles.read_text("utf-8-sig")) if args.profiles else {}
+    except json.JSONDecodeError as exc:
+        parser.error(f"Invalid profile JSON at line {exc.lineno}, column {exc.colno}. Check the downloaded file.")
+    except (OSError, UnicodeError):
+        parser.error("Cannot read profiles. Check the file path and use UTF-8.")
     if not isinstance(profiles, dict) or any(p.lower() == "demo" for p in profiles):
         parser.error("Expected a profile object. The demo profile is reserved.")
     with server(args.project.resolve(), profiles, args.port) as http:

@@ -23,6 +23,14 @@ On Windows you can use `py -3.13` in place of `python` if that version is instal
 
 Open [the introduction](docs/index.html) and [the interactive profile builder](docs/guide.html) from the downloaded folder in a browser. GitHub displays HTML as source. Both pages work offline. The builder includes six FAQs and exports a profile without running it.
 
+## Choose your robot
+
+Click any portrait to open the eight-robot hangar. Pick a character, select **Use portrait**, then **Save to project** in Configure. The three poses mark draft, preview and results. Read the status label for the actual outcome. Choosing a robot never changes the executable or its permissions.
+
+![The robot selector with eight available portraits](images/hangar.png)
+
+[Try a local profile that writes a real file](docs/walkthrough.md) and recover from a missing input without repeating successful work.
+
 ## Connect a CLI
 
 Start with a trusted, non-interactive executable and a disposable project. A profile is a JSON array of arguments. Use one standalone `{task}` after the executable. This fictional example illustrates the file format for `profiles.local.json`.
@@ -82,4 +90,4 @@ This standalone edition starts with a new queue. It does not import historical l
 
 Run `python -m unittest -v` from the repository root. Tests use temporary directories and local processes. Verified on Windows with Python 3.13 and Chromium. Other platforms and versions need community testing.
 
-[MIT license](LICENSE)
+[MIT license](LICENSE) · The bundled Saira Condensed typeface has its own [SIL Open Font License](art/OFL.txt).
