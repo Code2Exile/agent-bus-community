@@ -14,7 +14,7 @@ The robot deck in images/deploy.png is the reference for the launcher. Keep crew
 
 | Change | Follow the data | Check |
 | --- | --- | --- |
-| Choosing a crew | web/app.js builds a temporary selection. app.py issues a single-use ticket and fleet.py checks the plan. | Park everyone, restore one robot, preview, inspect details and run. Check the other robots never start. Retry only failures. |
+| Choosing a crew | web/crew.js edits the order, portrait and frame finish. web/app.js builds a temporary selection. app.py issues a single-use ticket and fleet.py checks the plan. | Park everyone, restore one robot, preview, inspect details and run. Check the other robots never start. Retry only failures. |
 | Saving a routine | web/loops.js reads instructions as text. loops.py validates library entries and advances Batch. app.py owns the live ticket. | Save, restart, reapply, then stop during the wait. Review test_loops.py and test_app.py. |
 | Profiles | docs/profile.js drives the builder in web/index.html and docs/guide.html. Follow profile checks into fleet.py. | Check exported arguments against README.md and test_fleet.py. Never run a real provider during a demo. |
 | Art and motion | art holds local portraits. web/style.css assigns them. web/deck.css sets pose crops and perspective. web/loops.js handles pointer movement. app.py limits static paths. | Check draft, preview and result poses at narrow and wide sizes, keyboard focus and reduced motion. Update images and docs/index.html when screenshots change. |
@@ -24,7 +24,7 @@ The robot deck in images/deploy.png is the reference for the launcher. Keep crew
 
 Run from the repository root with Python 3.11 or later. No frontend build is required.
 
-- `python -m unittest -q` passed 17 tests on 2026-12-28.
+- `python -m unittest -q` passed 19 tests on 2026-12-28.
 - `python -m unittest -q test_loops` passed three tests on 2026-12-28.
 - `python app.py --help` lists the local startup options.
 

@@ -33,4 +33,4 @@ Save your draft. Configure one demo agent and one profile pointing to an intenti
 
 ## Limits
 
-Names use 1–48 ASCII letters, digits, underscores or hyphens. Agent names must be distinct ignoring case. Use 1–8 agents, 1–8 concurrent slots and 1–3600 seconds per process. Tasks accept 1–8000 characters and cannot be all whitespace. The reserved **demo** profile always uses the bundled worker.
+Names use 1–48 ASCII letters, digits, underscores or hyphens. Agent names must be distinct ignoring case. Use 1–16 agents, 1–8 concurrent slots and 1–3600 seconds per process. Tasks accept 1–8000 characters and cannot be all whitespace. The reserved **demo** profile always uses the bundled worker.

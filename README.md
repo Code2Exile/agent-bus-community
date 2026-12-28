@@ -34,9 +34,21 @@ One run is the default. Start with demo. Real tools can incur charges on every r
 
 ![Quick setup for an agent](images/quick.png)
 
+## Arrange your crew
+
+Choose **Add to crew** to fill a slot. Set a unique call sign, a mission, a portrait and a frame finish. New robots use the offline demo. Choose **Skills & loops** outside Arrange mode to give them a routine.
+
+![Adding a robot with a gold frame](images/member.png)
+
+**Arrange** reveals a vacant slot, a grip and movement buttons. Drag a grip to another card or select an arrow to move one position. Use **Customize** to update or remove a robot. **Compact** fits more cards on screen. **Save to project** stores the order, view, colors and assignments. **Done** closes the controls without writing to disk.
+
+![Reordering the compact crew](images/crew.png)
+
+A crew holds up to 16 agents with eight reusable portraits. At most eight jobs can run at once. Order is independent of task dependencies. Finish dependent work before launching the next group. Older versions accept only eight agents, so back up a larger draft before downgrading.
+
 ## Choose your robot
 
-Use **On board** to park a robot for this preview. **Show full crew** restores everyone. Editing the fleet resets this temporary selection.
+Use **On board** to park a robot for this preview. **Show full crew** restores everyone. The parked selection lasts for one preview and is never saved.
 
 Click any portrait to open the eight-robot hangar. Pick a character, select **Use portrait**, then **Save to project** in Configure. The portrait framing changes between draft, preview and results. Read the status label for the actual outcome. Choosing a robot never changes the executable or its permissions.
 
