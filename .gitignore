@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.agent-bus/
+.env*
+*.local.json
+*.jsonl
+*.sqlite*
+.venv/
