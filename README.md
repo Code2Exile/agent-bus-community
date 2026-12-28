@@ -1,14 +1,14 @@
 # Agent Bus Community
 
-Configure a small fleet of command-line agents, inspect each command and retry only the jobs that failed. Runs on your computer with Python 3.11+ and the standard library.
+Build a crew of up to 16 agents, give each robot a mission and save routines you can reuse. Preview the team before launch and retry just the jobs that failed. The offline demo runs locally with Python 3.11+ and the standard library.
 
-[First run](#first-run) · [Launcher recipes](docs/recipes.md) · [Local data](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[First run](#first-run) · [Arrange your crew](#arrange-your-crew) · [Skills and loops](#import-a-skill-or-reuse-a-loop) · [Launcher recipes](docs/recipes.md) · [Local data](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ![Deploy screen showing three offline demo agents and the preview action](images/deploy.png)
 
 ## First run
 
-Download or clone this repository. Open a terminal in its root and run
+[Download the ZIP](https://github.com/Code2Exile/agent-bus-community/archive/refs/heads/main.zip) and extract it, or clone this repository. Open a terminal in its root and run
 
 ```sh
 python app.py --project . --open

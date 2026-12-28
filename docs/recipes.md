@@ -10,7 +10,7 @@ worker.py
 {task}
 ```
 
-Download the file into this directory. Run `python app.py --project . --profiles profiles.local.json`. Set one profile to **count** and remove the other agents. Preview, run and look for **Exit 0** and the project totals. This exercises the same command path as a real profile without an AI account. For another project use the trusted absolute path to the worker script.
+Download the file into this directory. Run `python app.py --project . --profiles profiles.local.json`. Set one profile to **count** and remove the other agents. Preview, run and open **Run details** to check for **Exit 0** and the project totals. This exercises the same command path as a real profile without an AI account. For another project use the trusted absolute path to the worker script.
 
 ## Read-only review
 
@@ -29,7 +29,7 @@ Open each loopback URL printed by the server. Each project owns its own draft an
 
 ## Recovery drill
 
-Save your draft. Configure one demo agent and one profile pointing to an intentionally absent program. Preview should show **ready** and **missing**. Running starts only the demo. Check the per-agent results before retrying. Correct the profile file, restart, and preview again. Restarting clears session counters and prior selections, so remove successful agents from the unsaved draft before replaying.
+Save your draft. Configure one demo agent and one profile pointing to an intentionally absent program. Preview should show **Ready** and **Unavailable**. Running starts only the demo. Check the per-agent results before retrying. Correct the profile file, restart, and preview again. Restarting clears session counters and prior selections, so use **On board** to park successful agents before previewing again.
 
 ## Limits
 
