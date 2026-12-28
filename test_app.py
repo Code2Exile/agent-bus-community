@@ -64,3 +64,21 @@ class ServerTest(unittest.TestCase):
         with patch("fleet.shutil.which", return_value="changed.exe"), patch("fleet.subprocess.Popen") as proc:
             self.assertEqual(self.call("/run", {"ticket": key})[0], 400)
             proc.assert_not_called()
+
+    def test_stop_loop_and_stale_ticket(self):
+        agent = dict(DEFAULT["agents"][0], runs=3, interval=30)
+        preview = self.call("/preview", dict(agents=[agent]))[1]
+        ticket = {"ticket": preview["ticket"]}
+        result = self.call("/run", ticket)[1]
+        self.assertEqual(result["attempts"], [1])
+        self.assertGreater(result["wait"], 0)
+        self.assertEqual(self.call("/run", ticket)[0], 400)
+        next_ticket = {"ticket": result["ticket"]}
+        self.assertEqual(self.call("/cancel", next_ticket)[0], 200)
+        self.assertEqual(self.call("/run", next_ticket)[0], 400)
+
+    def test_library_requires_token(self):
+        entry = dict(name="Daily", task="Review")
+        self.assertEqual(self.call("/library", entry, **{"X-Bus": ""})[0], 403)
+        self.assertEqual(self.call("/library", entry)[0], 200)
+        self.assertEqual(self.call("/state")[1]["library"][0]["task"], "Review")

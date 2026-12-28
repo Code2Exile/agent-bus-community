@@ -18,14 +18,25 @@ On Windows you can use `py -3.13` in place of `python` if that version is instal
 
 1. Choose **Preview**. Three **READY** rows mean the commands were found. Nothing has run.
 2. Select **Run fleet**. Each demo process counts visible files, folders and test or documentation entries at the project root. It does not interpret the prompt or contact an AI service.
-3. Open **Configure** to edit tasks, parallelism and timeouts. **Save to project** persists the draft. Unsaved edits are lost on reload.
+3. Click **Skills & loops** on a card to edit its instructions. **Configure → Advanced** keeps the full roster, parallelism, timeouts and custom profile builder. **Save to project** persists the draft. Unsaved edits are lost on reload.
 4. Check **Resources** for session totals. The **Tasks** queue is separate from fleet runs.
 
-Open [the introduction](docs/index.html) and [the interactive profile builder](docs/guide.html) from the downloaded folder in a browser. GitHub displays HTML as source. Both pages work offline. The builder includes six FAQs and exports a profile without running it.
+Open [the introduction](docs/index.html) and [the interactive profile builder](docs/guide.html) from the downloaded folder in a browser. GitHub displays HTML as source. Both pages work offline. The builder includes FAQs and exports a profile without running it.
+
+## Import a skill or reuse a loop
+
+1. Open **Skills & loops** on a robot. Choose **Import skill** and select a UTF-8 SKILL.md, Markdown or text file. Try [this example](examples/SKILL.md).
+2. Review the instructions. **Save to library** adds a reusable copy for the current project. **Apply to agent** replaces only the selected instructions and cadence. Importing text never installs dependencies, executes scripts or loads referenced files.
+3. Choose 1–20 total runs and an interval. **Save loop** stores a named prompt and schedule for any card. Open **Library** to reuse it. **Save to project** separately saves the whole deck.
+4. Preview the commands and total run count. Keep the tab open after confirming. Each successful agent can run again after its batch finishes and the selected wait expires. Failures stop repeats for that agent. **Stop repeats** prevents future runs and lets the active batch finish. Reloading ends scheduling. A new preview or fleet save in another tab invalidates the previous ticket.
+
+One run is the default. Start with demo. Real tools can incur charges on every run. Only import trusted instructions. The library stores up to 8000 characters per prompt in plain text in the target project's `.agent-bus/library.json`. The loader discards a leading YAML header and reads its simple name field. Keep secrets out of instructions. A skill requiring external scripts or an agent-specific runtime needs separate setup.
+
+![Quick setup for an agent](images/quick.png)
 
 ## Choose your robot
 
-Click any portrait to open the eight-robot hangar. Pick a character, select **Use portrait**, then **Save to project** in Configure. The three poses mark draft, preview and results. Read the status label for the actual outcome. Choosing a robot never changes the executable or its permissions.
+Click any portrait to open the eight-robot hangar. Pick a character, select **Use portrait**, then **Save to project** in Configure. The portrait framing changes between draft, preview and results. Read the status label for the actual outcome. Choosing a robot never changes the executable or its permissions.
 
 ![The robot selector with eight available portraits](images/hangar.png)
 
@@ -53,7 +64,7 @@ Choose the profile under **Configure**. Use one agent for the first run. Verify 
 | Partial failure | Inspect output and files. **Preview failed agents** excludes successful jobs. **Preview full fleet** includes them again. |
 | Timeout | Check for remaining child tools, especially on Windows. Inspect partial edits before retrying. |
 | Two agents edit the same file | Use separate checkouts or run one at a time. Parallel jobs share the project directory. |
-| Another tab previewed a batch | Preview again. The server accepts only the latest ticket, once. |
+| Another tab previewed a batch | Preview again. The server accepts only the latest ticket, once per batch. |
 | No provider data | Session totals count command outcomes. There is no account discovery or quota polling. |
 
 ## Pass work between agents

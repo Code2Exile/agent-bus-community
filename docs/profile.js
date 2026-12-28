@@ -1,8 +1,9 @@
+(()=>{
 "use strict";
 
 const get = id => document.getElementById(id);
 const form = get("builder");
-const download = document.querySelector("button");
+const download = document.querySelector("button[type=submit]");
 
 function preview() {
   const name = get("profile").value;
@@ -39,3 +40,4 @@ form.addEventListener("submit", event => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 preview();
+})();

@@ -19,7 +19,7 @@ notes.py
 python app.py --project "Project Aurora" --profiles profiles.local.json
 ```
 
-4. Open the printed address. Under Configure, select **notes** on one card only and enter a task. Keep the others on **demo**. Choose a robot by clicking a portrait. Save and return to Deploy.
+4. Open the printed address. Under Configure → Advanced, select **notes** on one card only and enter a task. Keep the others on **demo**. Choose a robot by clicking a portrait. Save and return to Deploy.
 5. Preview, then run. The notes process asks for a brief. Save a short description in `Project Aurora/brief.txt` as UTF-8. Choose **Preview failed agents** and **Run selected**.
 6. Read `Project Aurora/report.txt`. Compare its task with what you entered. A second run should refuse to overwrite the file. Move your report to a new name before trying again.
 

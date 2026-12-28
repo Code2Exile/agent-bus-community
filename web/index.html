@@ -3,7 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="bus" content="__TOKEN__">
 <title>Agent Bus • Community</title>
-<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/deck.css"><script defer src="/app.js"></script>
+<script defer src="/loops.js"></script><script defer src="/profile.js"></script>
 </head><body>
 <header><div class="wrap bar">
 <strong>AGENT BUS</strong>
@@ -11,6 +12,7 @@
 <nav class="wrap"><a href="#deploy">Deploy</a><a href="#configure">Configure</a><a href="#resources">Resources</a><a href="#tasks">Tasks</a></nav></header>
 <main class="wrap">
 <p id="notice" role="status">Loading project…</p>
+<div id="running" hidden><span id="progress" role="status"></span><button id="stopLoop">Stop repeats</button></div>
 <section id="deploy" hidden>
 <div class="hero">
 <div><small>01 &nbsp; / &nbsp; LAUNCHER</small><h1>Deploy fleet</h1>
@@ -23,11 +25,38 @@
 </section>
 <section id="configure" hidden>
 <small>02 &nbsp; / &nbsp; SETUP</small><h1>Configure fleet</h1>
-<p>Edit up to eight agents. Changes apply immediately in this tab. Save to reuse after a restart.</p>
+<div class="line modes"><button id="simpleMode" aria-pressed="true">Quick setup</button><button id="advancedMode" aria-pressed="false">Advanced</button></div>
+<div id="simple">
+<div class="studio">
+<div id="selectedArt"></div>
+<div class="composer">
+<div class="pair"><label>Agent<select id="pick"></select></label><label>Profile<select id="quickProfile"></select></label></div>
+<label>Instructions<textarea id="prompt" rows="4" maxlength="8000" placeholder="What should this agent do?"></textarea></label>
+<div class="tools"><button id="importSkill">Import skill</button><input id="skillFile" type="file" accept=".md,.txt" hidden>
+<button id="shelf">Library</button><button id="store">Save loop</button></div>
+<div class="pair"><label>Runs in total<input id="runs" type="number" min="1" max="20" value="1"></label>
+<label>Wait between runs<select id="interval"><option value="5">5 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select></label></div>
+<small id="loopHelp"></small>
+</div></div>
+<div class="tools"><button id="quickAdd">+ Add agent</button><button id="quickRemove">Remove selected</button></div>
+<p id="tip">Import a SKILL.md or text file as instructions. Review it before running. For custom executables, use Advanced.</p>
+</div>
+<div id="advanced" hidden>
+<p>Edit every agent together. Changes carry over to Quick setup. Click a portrait to change the robot.</p>
 <div id="editor"></div>
 <button id="add">+ Add agent</button>
 <div class="settings"><label>Parallel agents<input id="parallel" type="number" min="1" max="8"></label><label>Timeout per agent (seconds)<input id="timeout" type="number" min="1" max="3600"></label></div>
 <p>For custom commands, restart with <code>--profiles profiles.local.json</code>. Only use trusted programs.</p>
+<details id="profileSetup"><summary>Advanced profile builder</summary>
+<form id="builder"><div class="pair">
+<label>Profile name<input id="profile" value="reviewer" required maxlength="48"></label>
+<label>Executable<input id="exe" value="example-agent" required spellcheck="false"></label></div>
+<label>Arguments, one per line<textarea id="args" rows="4">review
+--task
+{task}</textarea></label>
+<p>Replace the fictional executable. Put {task} alone on one line. The downloaded file defines one profile. Merge it with existing profiles before restarting.</p>
+<pre id="result"></pre><p id="error" role="alert"></p><button class="button" type="submit">Download profile ↓</button></form></details>
+</div>
 <div class="line"><button id="save">Save to project</button><a href="#deploy">Review fleet →</a></div>
 </section>
 <section id="resources" hidden><small>03 &nbsp; / &nbsp; CAPACITY</small><h1>Resources</h1>
@@ -37,6 +66,13 @@
 <p>Independent project queue. Use <code>python bus.py send Scout "Review tests"</code> from the project directory.</p>
 <button id="refresh">Refresh queue</button><div id="queue"></div></section>
 </main>
+<dialog id="library" aria-labelledby="libraryTitle">
+<button class="dismiss" aria-label="Close library">×</button><small>PROJECT LIBRARY</small><h2 id="libraryTitle">Skills &amp; loops</h2>
+<select id="entries" aria-label="Saved items"></select>
+<label>Library name<input id="entryName" maxlength="80"></label>
+<pre id="sample"></pre><p id="timing"></p><p id="libraryError" role="alert"></p>
+<div class="tools"><button id="keep">Save to library</button><button id="use" class="primary">Apply to agent</button></div>
+</dialog>
 <dialog id="focus" aria-labelledby="unitName">
 <button id="close" aria-label="Close portrait picker">×</button>
 <small>ROBOT HANGAR</small><h2 id="unitName"></h2>

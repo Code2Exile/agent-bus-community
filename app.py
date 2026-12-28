@@ -10,6 +10,7 @@ from pathlib import Path
 
 import bus
 import fleet
+import loops
 
 ROOT = Path(__file__).resolve().parent
 ART = {f"/art/unit-{i}.jpg": "image/jpeg" for i in range(1, 9)}
@@ -57,6 +58,10 @@ def server(project, profiles, port=8765):
         def do_GET(self):
             if not self.allowed():
                 return self.respond({}, 403)
+            if self.path in ("/profile.js", "/loops.js", "/deck.css"):
+                folder = "docs" if self.path == "/profile.js" else "web"
+                mime = "text/css" if self.path.endswith(".css") else "text/javascript"
+                return self.respond((ROOT / folder / self.path[1:]).read_bytes(), mime=mime)
             if self.path in ART:
                 return self.respond((ROOT / self.path[1:]).read_bytes(), mime=ART[self.path])
             if self.path in ("/", "/app.js", "/style.css"):
@@ -79,7 +84,12 @@ def server(project, profiles, port=8765):
                 tasks = bus.rows(project)
             except (OSError, sqlite3.Error):
                 tasks = None
-            self.respond(dict(config=config, project=project.name, profiles=["demo", *profiles],
+            try:
+                library = loops.load_library(draft.parent)
+            except (ValueError, OSError):
+                library = []
+                warning += " Library unreadable. Check .agent-bus/library.json."
+            self.respond(dict(library=library, config=config, project=project.name, profiles=["demo", *profiles],
                               counts=counts, tasks=tasks, warning=warning))
 
         def do_POST(self):
@@ -97,17 +107,26 @@ def server(project, profiles, port=8765):
                 return self.respond({"error": "Fleet busy. Wait for the current run."}, 409)
             try:
                 body = json.loads(payload)
-                if self.path == "/run":
-                    ticket = tickets.pop(body["ticket"], None)
-                    if ticket is None:
+                if self.path == "/library":
+                    return self.respond(dict(library=loops.save_entry(draft.parent, body)))
+                if self.path in ("/run", "/cancel"):
+                    batch = tickets.pop(body["ticket"], None)
+                    if batch is None:
                         raise ValueError("Preview again before running.")
-                    config, preview, expected = ticket
-                    if fleet.run(config, project, profiles) != preview:
-                        raise ValueError("Commands changed. Preview again.")
-                    results = fleet.run(config, project, profiles, execute=True, expected=expected)
-                    for item in results:
+                    if self.path == "/cancel":
+                        return self.respond({})
+
+                    def execute(config, expected):
+                        return fleet.run(config, project, profiles, execute=True, expected=expected)
+
+                    for item in batch.advance(execute):
                         counts[item["status"]] += 1
-                    return self.respond(dict(results=results, counts=counts))
+                    wait = batch.wait_ms()
+                    key = secrets.token_urlsafe(24) if wait else None
+                    if key:
+                        tickets[key] = batch
+                    return self.respond(dict(results=batch.results, counts=counts, attempts=batch.attempts,
+                                             wait=wait, ticket=key, remaining=batch.remaining))
                 if self.path not in ("/preview", "/save"):
                     return self.respond({}, 404)
                 expected = []
@@ -120,7 +139,7 @@ def server(project, profiles, port=8765):
                     tmp.replace(draft)
                     return self.respond({})
                 key = secrets.token_urlsafe(24)
-                tickets[key] = (body, results, expected)
+                tickets[key] = loops.Batch(body, results, expected)
                 self.respond(dict(results=results, ticket=key))
             except (ValueError, KeyError, TypeError, OSError) as exc:
                 self.respond({"error": str(exc)}, 400)

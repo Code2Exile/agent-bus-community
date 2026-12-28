@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const token = document.querySelector("meta[name=bus]").content;
-let state, config, ticket, results = [], busy = false, subset;
+let state, config, ticket, results = [], busy = false, subset, attempts=[];
 function node(tag, text, cls="") {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -33,7 +33,7 @@ function unit(a) {
 }
 function portrait(a, pose) {
   const button=node("button","","portrait unit"+unit(a)+" "+pose);
-  button.type="button";
+  button.type="button";button.append(node("span","","visor"));
   button.setAttribute("aria-label","Choose robot for "+a.name);
   button.title="Choose robot";
   button.onclick=()=>hangar(a);
@@ -62,6 +62,10 @@ function hangar(a) {
     a.robot=choice;
     $("focus").close();
     edit();roster();
+    if(!$("configure").hidden && !$("simple").hidden) {
+      $("selectedArt").querySelector("button").focus();
+      return;
+    }
     const card=$("deploy").hidden ? $("editor") : $("roster");
     card.querySelectorAll(".portrait")[(card===$("editor")?config.agents:subset||config.agents).indexOf(a)]?.focus();
   };
@@ -83,6 +87,7 @@ function roster() {
       node("span",status,"status "+status));
     row.append(top,portrait(a,!r?"idle":ticket?"readyPose":"activePose"),label,
       node("span",a.task,"task"));
+    decorate(row,a,attempts[i]);
     if (r) row.append(node("pre",r.command+"\n"+r.detail));
     $("roster").append(row);
   });
@@ -92,10 +97,12 @@ function roster() {
   if (results.some(r=>r.status==="timeout")) $("hint").textContent="Check for running child tools before retrying.";
   $("retry").hidden = !!ticket || !results.some(r => r.status !== "ok");
   $("preview").textContent = subset ? "Preview full fleet" : "Preview";
-  $("run").disabled = !ticket || !results.some(r=>r.status==="ready");
+  const total=agents.reduce((n,a)=>n+(a.runs??1),0);
+  if(total>agents.length) $("hint").textContent="Up to "+total+" runs. Keep this tab open. Profiles may incur costs.";
+  $("run").disabled = busy || !ticket || !results.some(r=>r.status==="ready");
 }
 function reset() {
-  results = []; subset = ticket = null;
+  attempts=[]; results = []; subset = ticket = null;
   $("notice").textContent = "";
   roster();
 }
@@ -120,6 +127,7 @@ function edit() {
     remove.onclick=()=>{config.agents.splice(i,1); edit();reset()};
     row.append(remove);$("editor").append(row);
   });
+  quickSetup();
   $("add").disabled=config.agents.length>=8;
   for (const key of ["parallel","timeout"]) {
     $(key).value=config[key];
@@ -138,13 +146,13 @@ async function action(message, fn) {
   if (busy) return;
   const origin=document.activeElement; busy=true;
   $("notice").textContent=message; if(config) $("notice").scrollIntoView({block:"nearest"});
-  const controls=[...document.querySelectorAll("button,input,textarea,select")].filter(e=>!e.disabled);
+  const controls=config?[...document.querySelectorAll("button,input,textarea,select")].filter(e=>!e.disabled):[];
   controls.forEach(e=>e.disabled=true);
   try { $("notice").textContent=await fn() || ""; }
   catch(e) {ticket=null; $("notice").textContent=e.message;}
   finally {
     busy=false;controls.forEach(e=>e.disabled=false);
-    if(config) roster();
+    if(config){roster();scheduleHint();$("add").disabled=config.agents.length>=8;}
     const notice=$("notice");
     if (notice.textContent && !["BODY","A"].includes(origin.tagName)) {
       notice.tabIndex=-1;
@@ -164,10 +172,7 @@ function preview(agents) {
 $("preview").onclick=()=>preview(null);
 $("retry").onclick=()=>preview((subset||config.agents).filter((a,i)=>results[i].status!=="ok"));
 $("run").onclick=()=>action("Running fleet…",async()=>{
-  const key=ticket;ticket=null;
-  const data=await request("run",{ticket:key});
-  results=data.results;state.counts=data.counts;info();
-  return results.filter(r=>r.status==="ok").length+" of "+results.length+" agents completed successfully.";
+  return runBatch();
 });
 $("save").onclick=()=>{
   if(confirm("Save this fleet and replace any existing project draft?")) action("Saving…",async()=>{
@@ -184,6 +189,7 @@ $("add").onclick=()=>{
 $("refresh").onclick=()=>action("Refreshing…",async()=>{state=await request("state");info()});
 window.onhashchange=()=>{if(!busy) $("notice").textContent="";route();window.scrollTo(0,0)};
 action("Loading project…",async()=>{
+  await new Promise(resolve=>window.addEventListener("DOMContentLoaded",resolve,{once:true}));
   state=await request("state");config=state.config;
   $("project").textContent="●  "+state.project;
   edit();info();route();return state.warning;

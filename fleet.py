@@ -11,6 +11,8 @@ import subprocess
 import sys
 import threading
 
+from loops import schedule
+
 _LABEL = re.compile(r"[A-Za-z0-9_-]{1,48}")
 _LIMIT = 4096
 
@@ -24,6 +26,7 @@ def _integer(value, field, maximum):
 def _prepare(agent, profiles, seen):
     if not isinstance(agent, dict):
         raise ValueError("Each agent must be an object")
+    schedule(agent)
     name, profile, task = (agent.get(field) for field in ("name", "profile", "task"))
     for field, value in (("name", name), ("profile", profile)):
         if not isinstance(value, str) or not _LABEL.fullmatch(value):
