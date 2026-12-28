@@ -107,7 +107,11 @@ function roster() {
       row.classList.toggle("parked",!on);
       top.append(toggle);
     }
-    row.append(top,portrait(a,!r?"idle":ticket?"readyPose":"activePose"),label,
+    const windowButton=portrait(a,!r?"idle":ticket?"readyPose":"activePose");
+    const bezel=node("span","","bezel");
+    bezel.setAttribute("aria-hidden","true");
+    windowButton.append(bezel);
+    row.append(top,windowButton,label,
       node("span",a.task,"task"));
     decorate(row,a,attempts[i]);
     if (r) $("commands").append(node("h2",a.name),node("pre",r.command+"\n"+r.detail));

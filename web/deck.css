@@ -185,3 +185,48 @@ button.board:hover{border-color:var(--color)}
 #queue small,.outcome{color:#76e3ca}
 #queue h2{margin-top:8px}#queue p{white-space:pre-wrap;margin:8px 0 0}
 .dial-ok{color:#5ce4a6}.dial-failed,.dial-timeout,.dial-missing{color:#ff8593}
+
+/* Cast window surround. The gasket stays fixed while the portrait moves. */
+.row .bezel {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:2;
+  box-shadow:inset 0 0 0 2px #080a0e,inset 3px 7px 10px #020508cc;
+  filter:drop-shadow(1px 3px 2px #020407ba);
+}
+.bezel::before,.bezel::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,
+    6px 26px,6px calc(100% - 11px),12px calc(100% - 5px),
+    calc(100% - 13px) calc(100% - 5px),calc(100% - 6px) calc(100% - 13px),
+    calc(100% - 6px) 25px,calc(100% - 21px) 10px,76% 10px,
+    calc(76% - 6px) 5px,calc(24% + 6px) 5px,24% 10px,22px 10px,6px 26px);
+}
+.bezel::before {
+  background:linear-gradient(100deg,#667381,#161921 30%,#06090e 70%,#85909b);
+  transform:translateY(3px);
+}
+.bezel::after {
+  background:
+    linear-gradient(var(--color),var(--rim)) center 1px / 32% 2px no-repeat,
+    linear-gradient(117deg,transparent 17%,#070a10 17% 17.6%,#ffffff66 17.8%,transparent 18.4%),
+    linear-gradient(243deg,transparent 17%,#070a10 17% 17.6%,#ffffff44 17.8%,transparent 18.4%),
+    linear-gradient(#acb8c5,#505966 2px,transparent 8px),
+    linear-gradient(115deg,#64707a,#323843 22%,#161b23 47%,#48515c 70%,#171c24);
+}
+.row .visor {inset:20px 16px 10px;z-index:1}
+.row .top :is(.num,.status) {
+  box-shadow:0 1px #ffffff42,0 -1px 2px #06080c,inset 0 2px 4px #000;
+  background-color:#0b0e13;
+}
+.row .top .status:not(button) {padding:3px 7px;border-radius:5px}
+.row button.portrait:is(:hover,:focus-visible) {border:3px solid var(--color)}
+@media(max-width:630px) {
+  .row .visor {display:none}
+  .bezel::before,.bezel::after {clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,
+    3px 15px,3px calc(100% - 4px),calc(100% - 10px) calc(100% - 4px),
+    calc(100% - 3px) calc(100% - 12px),calc(100% - 3px) 5px,13px 5px,3px 15px)}
+}
