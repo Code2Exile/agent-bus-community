@@ -10,7 +10,7 @@
 <section class="intro">
 <small>Advanced profile setup / 01</small>
 <h1>Bring your CLI.</h1>
-<p>Already tried the <a href="index.html#demo">demo</a>? Build one profile for a trusted, installed command-line agent. This page runs offline and never executes your command.</p>
+<p>Already tried the <a href="index.html#demo">local inspections</a>? Build one profile for a trusted, installed command-line agent. This page runs offline and never executes your command.</p>
 </section>
 <section class="split">
 <form id="builder">
@@ -36,22 +36,22 @@
 <p>Place the file beside <code>app.py</code>. If you have existing profiles, merge the new entry into the JSON object before restarting the app. Keep the file out of Git.</p></div>
 <div>
 <pre>python app.py --project . --profiles profiles.local.json</pre>
-<p>Visit <a href="http://127.0.0.1:8765/">the local dashboard</a>. In Configure → Advanced, select your profile for one agent, set parallelism to one and give it a small task like “Describe the README without editing files.”</p>
+<p>Visit the local dashboard URL printed in your terminal. In Configure → Advanced, select your profile for one agent, set parallelism to one and give it a small task like “Describe the README without editing files.”</p>
 <p>In Deploy, click Preview. Open Run details to check the command. Return to the fleet and check the project and task before Run fleet. A read-only prompt alone cannot enforce permissions. Use your CLI’s own permission settings.</p>
 </div>
 </section>
 <section class="split" id="faq">
 <div><small>Launcher guide / 03</small><h2>Common questions</h2></div>
 <div>
-<details><summary>Can I start without editing JSON?</summary><p>Yes. Run the demo. Select Skills &amp; loops on any robot to import instructions, choose a repeat count and save a named loop. Use Advanced for a new executable.</p></details>
+<details><summary>Can I start without editing JSON?</summary><p>Yes. Open Teams and choose Project inspectors. Select Skills &amp; loops on any robot to import instructions, choose a repeat count and save a named loop. Use Advanced for a new executable.</p></details>
 <details><summary>What does a skill import include?</summary><p>Only text instructions. Review them before applying. Referenced files, shell commands and dependencies are not installed. Use a UTF-8 Markdown or text file with up to 8000 characters of instructions.</p></details>
-<details><summary>How do I stop a loop?</summary><p>Stop repeats cancels future launches. An active command can finish. Repeats depend on this tab and wait until the previous batch completes. Each run can incur costs.</p></details>
+<details><summary>How do I stop a loop?</summary><p>Stop repeats cancels future launches. An active command can finish. The server schedules repeats after the batch completes, even after the tab closes. Cancel run also stops active processes. Each run can incur costs.</p></details>
 <details open><summary>How many agents should I run?</summary><p>Configure 1–16 agents. At most eight jobs can run at once. Begin with one and measure a small run. Increase parallelism only when tasks are independent and your machine and provider have capacity. A concurrency limit does not isolate files.</p></details>
 <details><summary>Why does the agent wait or time out?</summary><p>Check that the CLI can run without an interactive login, prompt or terminal. Authenticate directly with the CLI first. Use a timeout from 1 to 3600 seconds. Inspect partial changes before retrying. On Windows, child tools can keep running after a timeout.</p></details>
 <details><summary>What if my executable cannot be found?</summary><p>Check the program in the same terminal that starts the dashboard. Use an absolute path for a native executable if necessary. Enter paths without quotes. On Windows, choose a native .exe or .com file. Shell aliases and pipelines are unsupported.</p></details>
 <details><summary>Can I use a different project?</summary><p>Replace the dot after <code>--project</code> with the path to your project. Quote paths containing spaces in the terminal. Keep the launcher and profile file in their original directory.</p></details>
 <details><summary>Does the launcher send my files anywhere?</summary><p>The dashboard listens on loopback. A CLI may still send your prompt and files to its provider and incur charges. Check its privacy, budget and permission settings before a real run.</p></details>
-<details><summary>Does Run fleet consume queued tasks?</summary><p>The project queue is independent. Run these commands from the project directory with the path to <code>bus.py</code> adjusted if needed. Replace ID with the actual claimed task ID.</p>
+<details><summary>Does Run fleet consume queued tasks?</summary><p>Run fleet uses the cards. Open Tasks to preview and run pending assignments with the same profiles. Run these commands from the project directory with the path to <code>bus.py</code> adjusted if needed. Replace ID with the actual claimed task ID.</p>
 <pre>python bus.py send reviewer "Check README"
 python bus.py list
 python bus.py claim reviewer

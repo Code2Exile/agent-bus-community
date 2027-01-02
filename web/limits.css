@@ -1,0 +1,44 @@
+nav a[href="#limits"]{margin-left:auto}
+#limitBadge{color:#ffac72}
+.limitGrid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:34px;align-items:start;margin-top:24px}
+.limitGrid>div{min-width:0}
+.limitGrid .line{margin:0;gap:12px}
+#limitStamp,#alertLog,.event span{color:var(--sub);font-size:14px}
+#measureStatus:empty{display:none}
+#refreshLimits,#measure{font-size:14px;padding:8px 11px}
+#quotaWarning,#limitStamp.stale,#limitStamp.unavailable{padding:10px 14px;border-left:3px solid #ffbd67;color:#ffdea6;background:#28221f}
+.quotaPlan{padding:17px 0;border-top:1px solid #34343e;overflow-wrap:anywhere;--ink:#b8bbca;color:#f5f5f8}
+.quotaPlan.ok{--ink:#72dfb7}
+.quotaPlan.low{--ink:#ffbf69}
+.quotaPlan.error,.quotaPlan.exhausted{--ink:#ff8293}
+.quotaPlan .tag,.reopens{color:var(--ink);font:13px var(--mono)}
+.quotaPlan small{display:block}
+.windowLine{display:grid;grid-template-columns:104px minmax(50px,1fr) 108px;align-items:center;gap:2px 12px;margin:12px 0;font:14px var(--mono)}
+.windowLine b{text-align:right;font-size:13px}
+.windowLine small{grid-column:2/-1;color:var(--sub)}
+.windowLine meter{width:100%;height:13px;accent-color:var(--ink)}
+.windowLine meter::-webkit-meter-bar{background:#282830;border:0}
+.windowLine meter::-webkit-meter-optimum-value{background:var(--ink)}
+.windowLine meter::-moz-meter-bar{background:var(--ink)}
+#alertSettings label{display:flex;align-items:center;gap:10px;color:#dedee8;font-size:15px}
+#alertSettings input[type=checkbox]{width:17px;height:17px;accent-color:#e13b51;margin:0}
+#alertSettings input[type=number]{margin-left:auto;width:80px}
+#alertSettings .actions{margin:0}
+#alertSettings .actions .primary{background:#c33249}
+.activityTitle{margin:24px 0 12px}
+.event{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:white;overflow-wrap:anywhere}
+.event.errors b{color:#ff8793}
+.event.limits b{color:#ffc480}
+@media(max-width:780px){
+ .limitGrid{grid-template-columns:1fr;gap:18px}
+ nav a[href="#limits"]{margin-left:0}
+ nav{column-gap:12px;row-gap:0}
+}
+@media(max-width:455px){
+ #limitSummary{font-size:24px}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0;text-align:center}
+ nav a{padding:7px 0}
+ .windowLine{grid-template-columns:70px minmax(40px,1fr) 88px;gap:4px}
+ .windowLine b{font-size:12px}
+ .windowLine small{grid-column:1/-1}
+}

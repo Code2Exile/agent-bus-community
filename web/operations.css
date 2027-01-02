@@ -1,0 +1,63 @@
+/* Dispatch and run log share the robot deck's hangar. */
+.opsHero{padding:24px 28px;background:linear-gradient(90deg,#0b0b0f 13%,#0b0b0fb0 52%,transparent),url(/art/shuttle.jpg) 100% 48% / 78% auto no-repeat;border:1px solid #33353e;border-radius:14px}
+.opsHero h1{font-size:clamp(44px,6vw,78px);margin:0}
+.opsHero small,.priority.high{color:var(--red)}
+.opsGrid{display:grid;grid-template-columns:minmax(274px,34%) minmax(0,1fr);gap:clamp(16px,3vw,48px);margin-top:24px;align-items:start}
+.opsGrid>*{min-width:0}
+.opsGrid .line,#taskDialog .line{margin:0 0 16px}
+.opsGrid small,#toolHelp{color:var(--sub)}
+.opsGrid label,.console{display:grid;gap:6px;min-width:0}
+.opsGrid .pair{margin:0}
+.opsGrid select,.opsGrid textarea{width:100%;min-width:0}
+.opsGrid h2{line-height:1.15}
+.console{gap:15px;background:linear-gradient(145deg,#222530,#101115 46%);padding:22px;border-radius:12px;border:1px solid #444651;box-shadow:inset 0 1px #fff2}
+.console small{display:block}
+.console button{margin:4px 0}
+#queue{margin:18px 0}
+.workItem{padding:17px 0;border-top:1px solid #363640;overflow-wrap:anywhere}
+#queue .workItem{padding:16px}
+.workItem p{white-space:pre-wrap;margin:8px 0}
+.itemHead,.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.itemHead b{font:800 27px/1 Deck;min-width:0}
+.itemHead .tag{margin-left:auto}
+.tag,.priority{text-transform:uppercase;letter-spacing:.04em}
+#queue .priority.high,.workItem .failed,.workItem .timeout,.cancelled{color:#ff8793}
+#queue .queued .tag,.opsGrid .waiting{color:#ffcf80}
+#queue .claimed .tag,.opsGrid .running{color:#99ceff}
+.opsGrid .ok,#queue .done .tag{color:#75e3b2}
+.actions{margin-top:13px}
+.actions button,.actions select,#refresh,#refreshRuns{font-size:14px;padding:8px 12px;width:auto}
+.actions button:first-child{border-color:#727486;background:#262832}
+#taskDialog,#teams{text-align:left;padding:22px;width:min(620px,96%)}
+#teams .line{margin:0}
+.teamOptions,.teamForm{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:17px 0}
+.teamOptions button{text-align:left;display:grid;gap:6px;align-content:start;border-top:3px solid #72deb1}
+.teamOptions #reviewTeam{border-top-color:#ffb75a}
+.teamOptions small{letter-spacing:0;color:#c3c6d1}
+#queue .priority.high{color:#ff8793}
+#queue .workItem .priority.normal{color:#bfd1e5}
+#queue .workItem .priority.low{color:var(--sub)}
+#queue .workItem p{margin-bottom:10px}
+.teamForm{align-items:end;grid-template-columns:minmax(0,1fr) 126px}
+.teamForm label{display:grid;gap:6px;min-width:0}
+.teamForm input,.teamForm select{width:100%;min-width:0}
+#taskDialog pre,.workItem pre{max-height:380px;overflow:auto;margin-top:12px}
+#recentRuns button{display:grid;text-align:left;width:100%;gap:5px;margin:6px 0;overflow-wrap:anywhere}
+#recentRuns button[aria-pressed=true]{border-left:4px solid var(--red);background:#26232b}
+#runOutput>.workItem{margin-top:17px}
+#running{display:flex;align-items:center;flex-wrap:wrap;gap:16px;border:1px solid #41434f;background:#181920;padding:13px 18px;border-radius:10px;margin-bottom:16px}
+#progress{margin-right:auto}
+#queueCount{color:#ffb5af}
+#toolHelp{font-size:14px;margin:2px 0 10px}
+#memberProfile{width:100%}
+#metrics{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+@media(max-width:740px){
+ .opsGrid{grid-template-columns:1fr}
+ .teamOptions,.teamForm{grid-template-columns:1fr;gap:8px}
+ .opsHero{padding:16px}
+ .console{padding:14px}
+ #recentRuns{max-height:180px;overflow:auto}
+ nav a{font-size:12px}
+ #queueCount{display:none}
+ #running{gap:8px}
+}

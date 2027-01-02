@@ -18,13 +18,16 @@ async function request(path, body) {
   return data;
 }
 function route() {
-  const id = ["deploy","configure","tasks","resources"].includes(location.hash.slice(1))
+  const id = ["deploy","configure","tasks","resources","runsLog","limits"].includes(location.hash.slice(1))
     ? location.hash.slice(1) : "deploy";
   if (state && id==="resources") info(); document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll("nav a").forEach(a => {
     if (a.hash === "#"+id) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   });
+  if(state && id==="tasks"){queueView();refreshTasks()}
+  if(state && id==="runsLog")refreshRuns();
+  if(state && id==="limits")readLimits();
 }
 const units=["Circuit","Forge","Violet","Titan","Pulse","Atlas","Onyx","Nova"];
 function unit(a) {
@@ -112,24 +115,26 @@ function roster() {
     const bezel=node("span","","bezel");
     bezel.setAttribute("aria-hidden","true");
     windowButton.append(bezel);
-    row.append(top,windowButton,label,
-      node("span",a.task,"task"));
+    const description=state.local.includes(a.profile)?({"local-map":"Inventory files","local-check":"Check Python & JSON","local-find":"Find text"})[a.profile]:null;
+    row.append(top,windowButton,label,node("span",description?description+" · "+a.task:a.task,"task"));
     decorate(row,a,attempts[i]);
     styleMember(row,a,i);
     if (r) $("commands").append(node("h2",a.name),node("pre",r.command+"\n"+r.detail));
     $("roster").append(row);
   });
   if(arranging && config.agents.length<crewLimit) addSlot();
+  const external=agents.some(a=>!parked.has(a)&&!state.local.includes(a.profile)&&a.profile!=="demo");
   $("hint").textContent = ticket ? "Only ready robots will run. Review run details first." :
-    agents.every(a=>a.profile==="demo") ? "Offline demo · Counts project entries without AI calls." :
-    "Profiles run with your permissions and may incur costs.";
+    external ? "Custom or AI profiles · Review permissions and costs." :
+    agents.every(a=>a.profile==="demo")?"Legacy demo · Counts entries only.":
+    "Local inspections · Read-only, no AI calls.";
   if (results.some(r=>r.status==="timeout")) $("hint").textContent="Check run details for unfinished work before retrying.";
   $("retry").hidden = !!ticket || !results.some(r => r.status !== "ok");
   $("preview").textContent = subset ? "Preview full fleet" : parked.size ? "Preview selected" : "Preview";
   if(!count) $("hint").textContent="Choose at least one robot to preview.";
   const total=agents.filter(a=>!parked.has(a)).reduce((n,a)=>n+(a.runs??1),0);
-  if(total>count) $("hint").textContent+=" Up to "+total+" runs. Keep the tab open.";
-  if(ticket && agents.some(a=>a.profile!=="demo")) $("hint").textContent+=" Costs may apply.";
+  if(total>count) $("hint").textContent+=" Up to "+total+" runs. Keep the server running.";
+  if(ticket && external) $("hint").textContent+=" Costs may apply.";
   $("run").disabled = busy || !ticket || !results.some(r=>r.status==="ready");
 }
 $("inspect").onclick=()=>{
@@ -137,7 +142,9 @@ $("inspect").onclick=()=>{
   requestAnimationFrame(()=>$("manifest").querySelector("summary").focus());
 };
 function reset() {
-  parked.clear();
+  quotaPreview([]);
+  // Edits invalidate the preview, but keep the user's exclusions by identity.
+  for (const agent of parked) if (!config.agents.includes(agent)) parked.delete(agent);
   $("manifest").open=false;
   attempts=[]; results = []; subset = ticket = null;
   $("notice").textContent = "";
@@ -174,7 +181,7 @@ function edit() {
 function info() {
   const counts=state.counts;
   const total=Object.values(counts).reduce((a,b)=>a+b,0);
-  const names={ok:"Completed",failed:"Failed",timeout:"Timed out",missing:"Unavailable"};
+  const names={ok:"Completed",failed:"Failed",timeout:"Timed out",missing:"Unavailable",cancelled:"Cancelled"};
   function dial(label,value,max,key){
     const gauge=node("div","","dial dial-"+key);
     const meter=node("meter","");
@@ -187,20 +194,13 @@ function info() {
   $("metrics").replaceChildren(dial("At once",Math.min(config.parallel,config.agents.length),config.agents.length,"capacity"),
     ...Object.entries(counts).map(([k,v])=>dial(names[k],v,total,k)));
   $("profiles").textContent=state.profiles.join("   ·   ");
-  $("queue").replaceChildren(...(state.tasks||[]).map(t=>{
-    const item=node("article","","metric");
-    item.append(node("small","#"+t.id+" · "+t.status),node("h2",t.name),node("p",t.task));
-    if(t.result)item.append(node("p",t.result,"outcome"));
-    return item;
-  }));
-  if (!state.tasks) $("queue").textContent="Queue unavailable. Check the project database and refresh.";
-  else if (!state.tasks.length) $("queue").textContent="No tasks in this project.";
+  queueView();
 }
 async function action(message, fn) {
   if (busy) return;
   const origin=document.activeElement; busy=true;
   $("notice").textContent=message; if(config) $("notice").scrollIntoView({block:"nearest"});
-  const controls=config?[...document.querySelectorAll("button,input,textarea,select")].filter(e=>!e.disabled):[];
+  const controls=config?[...document.querySelectorAll(":is(#deploy,#configure) :is(button,input,textarea,select)")].filter(e=>!e.disabled):[];
   controls.forEach(e=>e.disabled=true);
   try { $("notice").textContent=await fn() || ""; }
   catch(e) {ticket=null; $("notice").textContent=e.message;}
@@ -218,13 +218,16 @@ async function action(message, fn) {
 function preview(agents) {
   arranging=false;
   action("Checking the crew…",async()=>{
-    reset();subset=agents;
+    reset();
     const plan=await request("preview",{...config,agents:agents||config.agents});
+    parked.clear();
+    subset=agents;
     results=plan.results;ticket=plan.ticket;
+    quotaPreview(plan.warnings);
     return "Preview only. Nothing has started.";
   });
 }
-$("restore").onclick=reset;
+$("restore").onclick=()=>{parked.clear();reset()};
 $("preview").onclick=()=>preview(parked.size?config.agents.filter(a=>!parked.has(a)):null);
 $("retry").onclick=()=>preview((subset||config.agents).filter((a,i)=>results[i].status!=="ok"));
 $("run").onclick=()=>action("Running fleet…",async()=>{
@@ -242,11 +245,12 @@ $("add").onclick=()=>{
   config.agents.push(newMember());
   edit();reset();$("editor").lastChild.querySelector("input").focus();
 };
-$("refresh").onclick=()=>action("Refreshing…",async()=>{state=await request("state");info()});
 window.onhashchange=()=>{if(!busy) $("notice").textContent="";route();window.scrollTo(0,0)};
 action("Loading project…",async()=>{
   await new Promise(resolve=>window.addEventListener("DOMContentLoaded",resolve,{once:true}));
   state=await request("state");config=state.config;
   $("project").textContent="●  "+state.project;
-  edit();info();route();return state.warning;
+  edit();info();route();if($("limits").hidden)readLimits();
+  if(state.active)watchJob(state.active);
+  return state.warning;
 });

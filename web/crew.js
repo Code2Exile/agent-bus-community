@@ -15,7 +15,7 @@ function newMember(){
   while(config.agents.some(a=>a.name.toLowerCase()==="agent"+n)) n++;
   const robot=units.map((_,i)=>i+1).find(id=>!config.agents.some(a=>unit(a)===id)) ||
     config.agents.length%units.length+1;
-  return {name:"Agent"+n,profile:"demo",task:"",robot};
+  return {name:"Agent"+n,profile:"local-map",task:"*",robot};
 }
 function crewControls(){
   const n=config.agents.length;
@@ -109,8 +109,11 @@ function customize(original){
   $("memberError").textContent="";
   $("retire").hidden=!original||config.agents.length===1;
   $("finish").value=Object.hasOwn(finishes,draft.finish)?draft.finish:"";
-  $("memberNote").textContent=original?"Current profile · "+draft.profile+" · "+cadence(draft):
-    "Starts in offline demo mode. Set up skills and loops from the card.";
+  const tool=$("memberProfile");
+  tool.replaceChildren(...[...new Set([...state.profiles,draft.profile])].map(p=>new Option(p,p)));
+  tool.value=draft.profile;
+  tool.onchange=()=>$("memberNote").textContent=state.tools[tool.value]||"Profile unavailable";
+  tool.onchange();
   function paint(){
     const display=$("modelArt");
     display.className="unit"+draft.robot;
@@ -139,6 +142,7 @@ function customize(original){
     e.preventDefault();
     draft.name=$("callSign").value.trim();
     draft.task=$("mission").value;
+    draft.profile=tool.value;
     draft.finish=$("finish").value;
     const error=$("memberError");
     if(!/^[A-Za-z0-9_-]{1,48}$/.test(draft.name)){

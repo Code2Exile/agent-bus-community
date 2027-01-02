@@ -6,14 +6,16 @@
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/deck.css"><script defer src="/app.js"></script>
 <link rel="stylesheet" href="/crew.css"><script defer src="/crew.js"></script>
 <script defer src="/loops.js"></script><script defer src="/profile.js"></script>
+<link rel="stylesheet" href="/operations.css"><script defer src="/operations.js"></script>
+<link rel="stylesheet" href="/limits.css"><script defer src="/limits.js"></script>
 </head><body>
 <header><div class="wrap bar">
 <strong>AGENT BUS</strong>
 <span>Community</span><small id="project">Connecting…</small></div>
-<nav class="wrap"><a href="#deploy">Deploy</a><a href="#configure">Configure</a><a href="#resources">Resources</a><a href="#tasks">Tasks</a></nav></header>
+<nav class="wrap"><a href="#deploy">Deploy</a><a href="#tasks">Tasks <span id="queueCount"></span></a><a href="#runsLog">Runs</a><a href="#configure">Configure</a><a href="#resources">Resources</a><a href="#limits">Limits <span id="limitBadge"></span></a></nav></header>
 <main class="wrap">
 <p id="notice" role="status">Loading project…</p>
-<div id="running" hidden><span id="progress" role="status"></span><button id="stopLoop">Stop repeats</button></div>
+<div id="running" hidden><span id="progress" role="status"></span><a href="#runsLog">Live output ↗</a><button id="stopLoop">Stop repeats</button><button id="cancelJob">Cancel run</button></div>
 <section id="deploy" hidden>
 <div class="floor" aria-hidden="true"></div>
 <div class="hero">
@@ -22,6 +24,7 @@
 </div>
 <div class="line controls">
 <h2>Your crew</h2>
+<button id="manageTeams">Teams</button>
 <button id="layout" aria-pressed="false">Compact</button>
 <button id="arrange" aria-pressed="false">Arrange</button>
 <button id="recruit"><span>＋</span> Add to crew <small id="capacity"></small></button>
@@ -31,6 +34,7 @@
 <button id="crewSave">Save to project</button></div>
 <div id="announce" role="status" class="sr"></div>
 <div id="roster"></div>
+<p id="quotaWarning" role="status" hidden></p>
 <div class="line foot"><a id="inspect" href="#configure" hidden>Run details ↗</a><span id="hint"></span><button id="preview">Preview</button><button class="primary" id="run" disabled>Run fleet →</button></div>
 <button id="restore" hidden>Show full crew</button>
 <button id="retry" hidden>Preview failed agents</button>
@@ -45,6 +49,7 @@
 <div id="selectedArt"></div>
 <div class="composer">
 <div class="pair"><label>Agent<select id="pick"></select></label><label>Profile<select id="quickProfile"></select></label></div>
+<p id="toolHelp"></p>
 <label>Instructions<textarea id="prompt" rows="4" maxlength="8000" placeholder="What should this agent do?"></textarea></label>
 <div class="tools"><button id="importSkill">Import skill</button><input id="skillFile" type="file" accept=".md,.txt" hidden>
 <button id="shelf">Library</button><button id="store">Save loop</button></div>
@@ -76,11 +81,75 @@
 </section>
 <section id="resources" hidden><small>03 &nbsp; / &nbsp; CAPACITY</small><h1>Resources</h1>
 <p>Results since this server started. Provider quotas are unavailable offline.</p><div id="metrics"></div>
-<h2>Configured profiles</h2><p id="profiles"></p></section>
-<section id="tasks" hidden><small>04 &nbsp; / &nbsp; HANDOFF</small><h1>Tasks</h1>
-<p>Work shared with this team appears here. Refresh to see the latest handoffs.</p>
-<button id="refresh">Refresh queue</button><div id="queue"></div></section>
+<h2>Configured profiles</h2><p id="profiles"></p>
+<div class="line"><h2>Local session</h2><button id="shutdown">Stop server</button></div>
+<p>Close this project's server when you're done. Closing a tab leaves it running.</p></section>
+<section id="tasks" hidden>
+<div class="opsHero"><small>04 &nbsp; / &nbsp; DISPATCH</small><h1>Task queue</h1></div>
+<div class="opsGrid">
+<form id="dispatch" class="console">
+<h2>Send a task</h2>
+<label>Assign to<select id="recipient" required></select></label>
+<small id="recipientHelp"></small>
+<label>Task<textarea id="assignment" rows="4" required maxlength="8000" placeholder="What should this agent work on?"></textarea></label>
+<div class="pair"><label>Priority<select id="priority"><option value="high">High</option><option selected value="normal">Normal</option><option value="low">Low</option></select></label>
+<label>After<select id="predecessor"></select></label></div>
+<label>Request review from<select id="reviewer"></select></label>
+<button class="primary" type="submit">Add to queue →</button>
+<small>Queueing starts nothing. Preview a job before you run it.</small>
+</form>
+<div class="opsList">
+<div class="line"><h2 id="boardSummary">Inbox</h2><button id="refresh">Refresh queue</button></div>
+<div class="line"><button id="previewQueue">Preview next jobs</button><small>One ready task per agent in this view, by priority.</small></div>
+<div class="pair"><select id="filterAgent" aria-label="Filter by agent"></select><select id="filterStatus" aria-label="Filter by status"><option value="">All tasks</option><option value="queued">Queued</option><option value="claimed">Claimed</option><option value="done">Done</option></select></div>
+<div id="queue"></div></div></div></section>
+<section id="runsLog" hidden>
+<div class="opsHero"><small>05 &nbsp; / &nbsp; FLIGHT RECORDER</small><h1>Runs</h1></div>
+<div class="opsGrid"><div><div class="line"><h2>Recent runs</h2><button id="refreshRuns">Refresh</button></div>
+<div id="recentRuns"></div></div><div id="runOutput" class="opsList"></div></div>
+</section>
+<section id="limits" hidden>
+<div class="opsHero"><small>06 &nbsp; / &nbsp; PROVIDERS</small><h1>Token limits</h1></div>
+<div class="limitGrid">
+<div>
+<div class="line"><h2 id="limitSummary">Provider quotas</h2><button id="refreshLimits">Read file</button><button id="measure" hidden>Update source</button></div>
+<p id="limitStamp"></p>
+<p id="measureStatus" role="status"></p>
+<div id="plans"></div>
+</div>
+<div>
+<form id="alertSettings" class="console">
+<h2>Alerts</h2>
+<label><input id="alert-enabled" type="checkbox"> Windows notifications</label>
+<label><input id="alert-errors" type="checkbox"> Failures &amp; timeouts</label>
+<label><input id="alert-runs" type="checkbox"> Completed &amp; stopped runs</label>
+<label><input id="alert-tasks" type="checkbox"> Tasks, reviews &amp; verdicts</label>
+<label><input id="alert-limits" type="checkbox"> Quota changes &amp; stale data</label>
+<label>Warn at % used<input id="alert-threshold" type="number" min="1" max="99" required></label>
+<div class="actions"><button type="submit" class="primary">Save alerts</button><button type="button" id="testAlert">Test Windows</button></div>
+<small id="delivery" role="status"></small>
+</form>
+<h2 class="activityTitle">Session alerts</h2>
+<div id="alertLog"></div>
+</div>
+</div>
+</section>
 </main>
+<dialog id="teams" aria-labelledby="teamTitle">
+<div class="line"><h2 id="teamTitle">Project teams</h2><button id="closeTeams" aria-label="Close teams">×</button></div>
+<p>Loading replaces the unsaved deck. Nothing runs until you preview and confirm.</p>
+<div class="teamOptions">
+<button id="localTeam"><b>Project inspectors</b><small>Inventory · Python &amp; JSON · Text search</small></button>
+<button id="reviewTeam"><b>AI code review</b><small id="cliNames"></small></button></div>
+<p id="teamTools"></p>
+<div class="teamForm"><label>Saved team<select id="teamList"></select></label><button id="loadTeam">Load team</button></div>
+<div class="teamForm"><label>Save current crew as<input id="teamName" maxlength="48" placeholder="Release checks"></label><button id="saveTeam">Save team</button></div>
+<p id="teamMessage" role="status"></p>
+</dialog>
+<dialog id="taskDialog" aria-labelledby="jobTitle">
+<div class="line"><h2 id="jobTitle">Task preview</h2><button id="closeTask" aria-label="Close preview">×</button></div>
+<pre id="taskCommand"></pre><p id="taskWarning"></p><button id="dispatchRun" class="primary">Run once →</button>
+</dialog>
 <dialog id="custom" aria-labelledby="crewTitle">
 <form id="member">
 <div class="line"><h2 id="crewTitle">Add to crew</h2><button id="cancelMember" type="button" aria-label="Cancel">×</button></div>
@@ -88,6 +157,7 @@
 <div><div id="modelArt"></div><div id="models" aria-label="Choose a robot"></div></div>
 <div class="identity">
 <label>Call sign<input id="callSign" required maxlength="48" autocomplete="off"></label>
+<label>Profile<select id="memberProfile"></select></label>
 <label>Mission<textarea id="mission" rows="3" maxlength="8000" required></textarea></label>
 <label>Frame finish<select id="finish">
 <option value="">Robot colors</option><option value="amber">Solar gold</option><option value="ice">Ice blue</option>

@@ -7,9 +7,10 @@ function cadence(a) {
 }
 function scheduleHint(){
   const a=currentAgent();
+  $("toolHelp").textContent=state.tools[a.profile]||"Profile unavailable";
   $("interval").disabled=(a.runs??1)===1;
   $("loopHelp").textContent=$("interval").disabled ? "One run. Set 2–20 to repeat." :
-    "Repeats after successful runs only. Keep the tab open. Stop repeats at any time.";
+    "Repeats after successful runs only. Keep the server running. Stop repeats at any time.";
   $("quickAdd").disabled=config.agents.length>=crewLimit;
   $("quickRemove").disabled=config.agents.length===1;
 }
@@ -121,33 +122,4 @@ function decorate(row,a,attempt){
     for(const [key,value] of Object.entries({rx:-y*5+"deg",ry:x*7+"deg",dx:x*12+"px",dy:y*9+"px",light:50+x*85+"%"}))
       row.style.setProperty("--"+key,value);
   };
-}
-async function runBatch(){
-  let key=ticket, stop=false, wake;
-  ticket=null;
-  const multiple=(subset||config.agents).some(a=>a.runs>1);
-  $("running").hidden=!multiple;
-  $("stopLoop").disabled=false;
-  $("stopLoop").onclick=()=>{
-    stop=true;$("stopLoop").disabled=true;$("progress").textContent="Stopping after the active batch…";wake?.();
-  };
-  try{
-    while(key){
-      $("progress").textContent="Running agents…";
-      const data=await request("run",{ticket:key});
-      results=data.results;attempts=data.attempts;state.counts=data.counts;
-      info();roster();key=data.ticket;
-      if(!key)break;
-      $("notice").textContent="";
-      const end=Date.now()+data.wait;
-      while(!stop&&Date.now()<end){
-        const left=end-Date.now();
-        $("progress").textContent=data.remaining.reduce((x,y)=>x+y,0)+" remaining · Next run in "+Math.ceil(left/1000)+"s";
-        await new Promise(resolve=>{wake=resolve;setTimeout(resolve,Math.min(left,1000))});
-      }
-      if(stop){await request("cancel",{ticket:key});break}
-    }
-    const ok=results.filter(r=>r.status==="ok").length;
-    return (stop?"Repeats stopped. ":"")+ok+" of "+results.length+" agents completed successfully on their last attempt.";
-  }finally{$("running").hidden=true}
 }

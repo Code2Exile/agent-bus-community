@@ -29,8 +29,8 @@ Open each loopback URL printed by the server. Each project owns its own draft an
 
 ## Recovery drill
 
-Save your draft. Configure one demo agent and one profile pointing to an intentionally absent program. Preview should show **Ready** and **Unavailable**. Running starts only the demo. Check the per-agent results before retrying. Correct the profile file, restart, and preview again. Restarting clears session counters and prior selections, so use **On board** to park successful agents before previewing again.
+Save your draft. Configure one local inventory agent and one profile pointing to an intentionally absent program. Preview should show **Ready** and **Unavailable**. Running starts only the inventory job. Check the per-agent results before retrying. Correct the profile file, restart, and preview again. Restarting clears session counters and prior selections, so use **On board** to park successful agents before previewing again.
 
 ## Limits
 
-Names use 1–48 ASCII letters, digits, underscores or hyphens. Agent names must be distinct ignoring case. Use 1–16 agents, 1–8 concurrent slots and 1–3600 seconds per process. Tasks accept 1–8000 characters and cannot be all whitespace. The reserved **demo** profile always uses the bundled worker.
+Names use 1–48 ASCII letters, digits, underscores or hyphens. Agent names must be distinct ignoring case. Use 1–16 agents, 1–8 concurrent slots and 1–3600 seconds per process. Tasks accept 1–8000 characters and cannot be all whitespace. The names **local-map**, **local-check**, **local-find** and **demo** are reserved. Rename any conflicting custom profiles and update their saved assignments before upgrading.

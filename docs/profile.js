@@ -12,8 +12,8 @@ function preview() {
   const program = exe.split(/[\\/]/).pop().toLowerCase().replace(/\.exe$/, "");
   const shell = /^(cmd|pwsh|powershell|sh|bash|dash|zsh|fish|csh|ksh|wscript|cscript)$/;
   let error = "";
-  if (!/^[A-Za-z0-9_-]{1,48}$/.test(name) || name.toLowerCase() === "demo")
-    error = "Use 1–48 letters (A–Z), digits, underscores or hyphens. Reserve demo for the built-in profile.";
+  if (!/^[A-Za-z0-9_-]{1,48}$/.test(name) || ["demo","local-map","local-find","local-check"].includes(name.toLowerCase()))
+    error = "Use 1–48 letters (A–Z), digits, underscores or hyphens. Choose a name outside demo, local-map, local-find and local-check.";
   else if (!program || shell.test(program) || /[|<>"&{}]|\.(bat|cmd|ps1)$/i.test(exe))
     error = "Choose a trusted executable directly, without shell syntax or quotes.";
   else if (args.filter(arg => arg === "{task}").length !== 1 ||

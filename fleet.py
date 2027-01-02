@@ -10,8 +10,10 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 
 from loops import schedule
+from profiles import TOOLS, builtin
 
 _LABEL = re.compile(r"[A-Za-z0-9_-]{1,48}")
 _LIMIT = 4096
@@ -45,17 +47,27 @@ def _prepare(agent, profiles, seen):
         if not worker.is_file():
             result["detail"] = "Demo worker missing"
             return result, None
-    elif profile not in profiles:
+    elif profile in TOOLS and profile in profiles:
+        raise ValueError(f"{profile} is reserved for a built-in project inspection.")
+    elif profile not in profiles and profile not in TOOLS:
         return result, None
     else:
-        template = profiles[profile]
-        if (not isinstance(template, list) or not template
-                or any(not isinstance(s, str) or "\0" in s for s in template)
-                or not template[0].strip() or template[0] == "{task}"
-                or template.count("{task}") != 1):
+        template = profiles[profile] if profile in profiles else builtin(profile)
+        if (
+            not isinstance(template, list)
+            or not template
+            or any(not isinstance(s, str) or "\0" in s for s in template)
+            or not template[0].strip()
+            or template[0] == "{task}"
+            or template.count("{task}") != 1
+        ):
             raise ValueError(f"{profile} needs an argv array with one separate {{task}} argument")
         argv = [task if s == "{task}" else s for s in template]
-        display = [Path(argv[0]).name, *argv[1:]]
+        display = (
+            [profile, task]
+            if profile in TOOLS and profile not in profiles
+            else [Path(argv[0]).name, *argv[1:]]
+        )
 
     result["command"] = subprocess.list2cmdline(display) if os.name == "nt" else shlex.join(display)
     executable = shutil.which(argv[0])
@@ -70,14 +82,22 @@ def _prepare(agent, profiles, seen):
     return result, argv
 
 
-def _execute(plan, project, timeout):
+def _execute(plan, project, timeout, cancel=None, observe=None):
     result, argv = plan
     if not argv:
         return result
+    if cancel is not None and cancel.is_set():
+        return dict(result, status="cancelled", detail="Cancelled before launch.")
+    started = time.monotonic()
     try:
         process = subprocess.Popen(
-            argv, cwd=project, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, shell=False, start_new_session=os.name != "nt",
+            argv,
+            cwd=project,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            shell=False,
+            start_new_session=os.name != "nt",
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (OSError, ValueError) as error:
@@ -86,20 +106,32 @@ def _execute(plan, project, timeout):
 
     # Drain continuously so verbose programs cannot fill the pipe or our memory.
     output = bytearray()
+    truncated = False
 
     def drain():
+        nonlocal truncated
         with process.stdout as stream:
             while chunk := stream.read1(8192):
-                if len(output) <= _LIMIT:
-                    output.extend(chunk[:_LIMIT + 1 - len(output)])
+                output.extend(chunk)
+                if len(output) > _LIMIT:
+                    truncated = True
+                    del output[:-_LIMIT]
 
     reader = threading.Thread(target=drain, daemon=True)
     reader.start()
-    try:
-        code = process.wait(timeout=timeout)
-        status = "ok" if code == 0 else "failed"
-        message = f"Exit {code}"
-    except subprocess.TimeoutExpired:
+    deadline = started + timeout
+    while True:
+        if observe:
+            observe(result["name"], process.pid, bytes(output).decode("utf-8", errors="replace"))
+        try:
+            code = process.wait(timeout=max(0, min(0.25, deadline - time.monotonic())))
+            status = "ok" if code == 0 else "failed"
+            message = f"Exit {code}"
+            break
+        except subprocess.TimeoutExpired:
+            cancelled = cancel is not None and cancel.is_set()
+            if not cancelled and time.monotonic() < deadline:
+                continue
         if os.name == "nt":
             process.kill()
         else:
@@ -108,19 +140,40 @@ def _execute(plan, project, timeout):
             except ProcessLookupError:
                 pass
         process.wait()
-        status, message = "timeout", f"Timed out after {timeout}s"
+        status, message = (
+            ("cancelled", "Cancelled by operator")
+            if cancelled
+            else ("timeout", f"Timed out after {timeout}s")
+        )
         if os.name == "nt":
             message += ". Check for running child tools before retrying."
+        break
     # A descendant may have inherited the pipe. Never wait indefinitely for EOF.
     reader.join(0.25)
     text = output[:_LIMIT].decode("utf-8", errors="replace").strip()
-    if len(output) > _LIMIT or reader.is_alive():
-        text += " [truncated]"
-    result.update(status=status, detail=f"{message}\n{text}".rstrip())
+    if truncated or reader.is_alive():
+        text = "[truncated] " + text
+    result.update(
+        status=status,
+        detail=f"{message}\n{text}".rstrip(),
+        code=process.returncode,
+        seconds=round(time.monotonic() - started, 3),
+    )
     return result
 
 
-def run(config, project, profiles, execute=False, *, expected=None, capture=None):
+def run(
+    config,
+    project,
+    profiles,
+    execute=False,
+    *,
+    expected=None,
+    capture=None,
+    cancel=None,
+    observe=None,
+    finished=None,
+):
     """Check all agents first. Only literal True permits starting local processes.
 
     Profiles are trusted operator input. Commands inherit the current environment
@@ -147,5 +200,12 @@ def run(config, project, profiles, execute=False, *, expected=None, capture=None
         raise ValueError("Executable changed. Preview again.")
     if not execute:
         return [result for result, _ in plans]
+
+    def launch(plan):
+        result = _execute(plan, project, timeout, cancel, observe)
+        if finished:
+            finished(result)
+        return result
+
     with ThreadPoolExecutor(max_workers=parallel) as pool:
-        return list(pool.map(lambda plan: _execute(plan, project, timeout), plans))
+        return list(pool.map(launch, plans))
